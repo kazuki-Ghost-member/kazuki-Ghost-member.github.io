@@ -20,14 +20,29 @@
   --anniv-bg:#0f766e; --anniv-text:#ffffff; --anniv-dim:#c9e8e3;
   --seasonal-bg:#e0a458; --seasonal-text:#3a270e; --seasonal-label:#a86f24;
   --holiday:#059669; --sunday:#dc2626; --saturday:#2563eb; --todo-fuji:#8e6cc8;
-  --danger:#dc2626; --shadow:0 10px 32px rgba(16,32,28,.18);
+  --danger:#dc2626; --shadow:0 10px 32px rgba(16,32,28,.18); --field-text:#17201e;
+  --text-alpha:1;
+  --text-outline:1px 0 0 rgba(0,0,0,calc(.92*var(--text-alpha))),-1px 0 0 rgba(0,0,0,calc(.92*var(--text-alpha))),
+    0 1px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),0 -1px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),
+    .7px .7px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),-.7px -.7px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),
+    .7px -.7px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),-.7px .7px 0 rgba(0,0,0,calc(.92*var(--text-alpha))),
+    0 2px 5px rgba(0,0,0,calc(.45*var(--text-alpha)));
+  --text-outline-full:1px 0 0 rgba(0,0,0,.92),-1px 0 0 rgba(0,0,0,.92),
+    0 1px 0 rgba(0,0,0,.92),0 -1px 0 rgba(0,0,0,.92),
+    .7px .7px 0 rgba(0,0,0,.92),-.7px -.7px 0 rgba(0,0,0,.92),
+    .7px -.7px 0 rgba(0,0,0,.92),-.7px .7px 0 rgba(0,0,0,.92),
+    0 2px 5px rgba(0,0,0,.45);
+  --surface-alpha:1; --sheet-alpha:1; --scrim-opacity:0; --card-blur:0px; --border-alpha:1;
+  --border-bg:color-mix(in srgb,var(--border) calc(var(--border-alpha)*100%),transparent);
+  --surface-bg:color-mix(in srgb,var(--surface) calc(var(--surface-alpha)*100%),transparent);
+  --surface2-bg:color-mix(in srgb,var(--surface2) calc(var(--surface-alpha)*100%),transparent);
 }
 @media (prefers-color-scheme:dark){
   :root{
     --bg:#101614; --surface:#1b2220; --surface2:#232d2a; --text:#edf2f0; --dim:#9db0a8;
     --border:#2c3633; --accent:#2dd4bf; --on-accent:#042f2e;
     --seasonal-label:#e0a458; --holiday:#34d399; --sunday:#f87171; --saturday:#60a5fa;
-    --todo-fuji:#b39ddb; --shadow:0 10px 32px rgba(0,0,0,.5);
+    --todo-fuji:#b39ddb; --shadow:0 10px 32px rgba(0,0,0,.5); --field-text:#edf2f0;
   }
 }
 *{box-sizing:border-box}
@@ -38,39 +53,100 @@ body{margin:0;background:var(--bg);color:var(--text);
   font-variant-numeric:tabular-nums;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
-input,select,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);
+input,select,textarea{font:inherit;color:var(--field-text);background:var(--surface);border:1px solid var(--border);
   border-radius:10px;padding:9px 11px;min-height:40px;width:100%}
 textarea{min-height:72px;resize:vertical}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:10px 14px 110px}
+.wrap{max-width:1120px;margin:0 auto;padding:10px 14px 48px}
+#bgLayer{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+#bgImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+#bgScrim{position:absolute;inset:0;background:var(--bg);opacity:var(--scrim-opacity)}
+/* 背景画像があるときは白文字＋黒縁（A案）。カードを透過しても明暗どちらの背景でも読める。
+   日曜・土曜・祝日・行事・Todoの色分けは、明るい色＋同じ黒縁で残す。
+   設定シートなど不透明な面の文字は通常のまま（スライダー調整中だけ白＋黒縁）。 */
+body.has-bg .wrap{
+  --text:rgb(255 255 255/var(--text-alpha)); --dim:rgb(241 245 249/var(--text-alpha));
+  --sunday:rgb(255 77 77/var(--text-alpha)); --saturday:rgb(91 157 255/var(--text-alpha));
+  --holiday:rgb(31 214 143/var(--text-alpha));
+  --seasonal-label:rgb(255 174 66/var(--text-alpha));
+  --todo-fuji:rgb(201 167 255/var(--text-alpha)); --danger:rgb(255 90 90/var(--text-alpha));
+  color:var(--text); text-shadow:var(--text-outline)}
+body.has-bg .wrap .icon-btn svg,body.has-bg .wrap .mini-btn svg{
+  filter:drop-shadow(0 0 2px rgba(0,0,0,calc(.9*var(--text-alpha))))
+    drop-shadow(0 1px 1px rgba(0,0,0,calc(.8*var(--text-alpha))))}
+body.has-bg .wrap .cell.other{opacity:.8}
+body.has-bg .wrap .chip.todo{color:var(--text);text-shadow:var(--text-outline)}
+/* ボタン内の文字（日付・＋予定・タブ・今日・一覧の見出し・行など）は
+   .wrap の縁を継承しないことがあるので、白文字＋黒縁を明示する。
+   日曜・土曜・祝日・行事の色分けは明るい色のまま、縁だけ同じにする。 */
+body.has-bg .wrap button:not(.primary-btn){color:var(--text);text-shadow:var(--text-outline)}
+body.has-bg .wrap .cell .dnum,body.has-bg .wrap .hol-name,
+body.has-bg .wrap .sea-name,body.has-bg .wrap .more,
+body.has-bg .wrap .dow-row div,body.has-bg .wrap .mini-btn,
+body.has-bg .wrap .today-btn,body.has-bg .wrap .tabs button,
+body.has-bg .wrap .date-head,body.has-bg .wrap .week-day .wd-head,
+body.has-bg .wrap .filter-row button,body.has-bg .wrap .notice-item{
+  text-shadow:var(--text-outline)}
+body.has-bg .wrap .mini-btn,body.has-bg .wrap .today-btn,
+body.has-bg .wrap .tabs button,body.has-bg .wrap .icon-btn{color:var(--text)}
+/* 色の付いた面の上の文字は縁なし（今まで通り） */
+body.has-bg .wrap .chip:not(.todo),body.has-bg .wrap .row.anniv,
+body.has-bg .wrap .row.seasonal,body.has-bg .wrap .cell .dnum.today,
+body.has-bg .wrap .week-day .wd-head .d.today,body.has-bg .wrap .primary-btn,
+body.has-bg .wrap .filter-row button[aria-pressed="true"]{text-shadow:none}
+body.has-bg .wrap .row.seasonal{color:var(--seasonal-text)}
+body.has-bg .wrap .row.anniv{color:var(--anniv-text)}
+body.has-bg .wrap .filter-row button[aria-pressed="true"]{color:#fff}
+body.has-bg .wrap .fab,body.has-bg .wrap .fab-menu button{color:#fff;text-shadow:none}
+body.has-bg .wrap .fab-menu svg{filter:none}
+body.has-bg .wrap input,body.has-bg .wrap select,body.has-bg .wrap textarea{text-shadow:none}
+/* 背景調整中はシートが透けるので、見出しとスライダーのラベルも白＋黒縁に */
+body.has-bg .overlay.adjusting .sheet-head h2,
+body.has-bg .overlay.adjusting .sec-title,
+body.has-bg .overlay.adjusting .slider-head label,
+body.has-bg .overlay.adjusting .slider-head .val,
+body.has-bg .overlay.adjusting .field>.lab,
+body.has-bg .overlay.adjusting .field>label{
+  color:#ffffff;text-shadow:var(--text-outline-full)}
+body.has-bg .overlay.adjusting .sheet-head .icon-btn{color:#ffffff}
+body.has-bg .overlay.adjusting .sheet-head .icon-btn svg{
+  filter:drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 1px 1px rgba(0,0,0,.8))}
+body.has-bg .cal-card,body.has-bg .panel,body.has-bg .week-day,body.has-bg .notice-item{
+  backdrop-filter:blur(var(--card-blur));-webkit-backdrop-filter:blur(var(--card-blur))}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--accent);min-height:36px}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline}
+.slider-head label{font-size:13px;font-weight:800;color:var(--dim)}
+.slider-head .val{font-size:13px;font-weight:800;color:var(--text)}
+@media print{#bgLayer{display:none}}
 /* header */
 .topbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0 2px}
 .month-title{font-size:22px;font-weight:800;letter-spacing:.01em;margin:0 2px 0 0;white-space:nowrap}
-.icon-btn{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--surface);
-  border:1px solid var(--border);flex:none}
+.icon-btn{width:40px;height:40px;min-height:0;border-radius:999px;display:grid;place-items:center;background:var(--surface-bg);
+  border:1px solid var(--border-bg);flex:none}
 .icon-btn svg{width:19px;height:19px}
-.today-btn{height:40px;padding:0 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-weight:700;font-size:14px}
+.today-btn{height:40px;padding:0 14px;border-radius:999px;background:var(--surface-bg);border:1px solid var(--border-bg);font-weight:700;font-size:14px}
 .spacer{flex:1}
-.tabs{display:flex;background:color-mix(in srgb,var(--border) 65%,transparent);border-radius:999px;padding:3px;gap:2px}
+.tabs{display:flex;background:color-mix(in srgb,var(--border) calc(var(--surface-alpha)*65%),transparent);border-radius:999px;padding:3px;gap:2px}
 .tabs button{padding:6px 13px;border-radius:999px;font-size:14px;font-weight:700;color:var(--dim);min-height:36px}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.hint{margin:10px 0 0;padding:10px 13px;border-radius:10px;background:var(--surface);border:1px solid var(--border);
+.tabs button[aria-selected="true"]{background:var(--surface-bg);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.hint{margin:0;padding:10px 13px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);
   font-size:13.5px;line-height:1.65;color:var(--dim)}
 .hint b{color:var(--text)}
-.notice{margin-top:10px;display:grid;gap:6px}
+.notice{display:grid;gap:6px}
+.notice:not(:empty){margin-top:10px}
 .notice-item{display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.55;
-  background:var(--surface);border:1px solid var(--border);text-align:left;width:100%}
+  background:var(--surface-bg);border:1px solid var(--border-bg);text-align:left;width:100%}
 .notice-item .dot{flex:none;width:9px;height:9px;border-radius:99px;margin-top:6px;background:var(--accent)}
 .notice-item.warn .dot{background:var(--danger)}
 /* month */
-.layout{display:grid;gap:14px;margin-top:12px}
+.layout{display:grid;gap:14px;margin-top:8px}
 @media(min-width:920px){.layout.split{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
-.cal-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-.dow-row{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border)}
+.cal-card{background:var(--surface-bg);border:1px solid var(--border-bg);border-radius:16px;overflow:hidden}
+.dow-row{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border-bg)}
 .dow-row div{text-align:center;font-size:12px;font-weight:700;padding:8px 0;color:var(--dim)}
 .dow-row .sun{color:var(--sunday)} .dow-row .sat{color:var(--saturday)}
 .month-grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cell{position:relative;min-height:78px;padding:4px 4px 5px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);
+.cell{position:relative;min-height:78px;padding:4px 4px 5px;border-right:1px solid var(--border-bg);border-bottom:1px solid var(--border-bg);
   text-align:left;vertical-align:top;display:flex;flex-direction:column;gap:2px;overflow:hidden;background:transparent}
 .cell:nth-child(7n){border-right:0}
 .cell.other{opacity:.42}
@@ -89,7 +165,7 @@ textarea{min-height:72px;resize:vertical}
 .chip.todo.done{opacity:.5;text-decoration:line-through}
 .more{font-size:10px;color:var(--dim);padding:0 4px;font-weight:700}
 @media(max-width:560px){
-  .wrap{padding:8px 8px 110px}
+  .wrap{padding:8px 8px 40px}
   .topbar{gap:4px}
   .month-title{font-size:17px}
   .icon-btn{width:36px;height:36px}
@@ -100,18 +176,30 @@ textarea{min-height:72px;resize:vertical}
   .chip{font-size:9.5px;padding:1px 3px}
   .hol-name,.sea-name{font-size:8.5px;padding:0 2px}
 }
+@media(max-width:430px){
+  .topbar{gap:3px}
+  .month-title{font-size:16px}
+  .icon-btn{width:34px;height:34px}
+  .today-btn{height:34px;padding:0 8px}
+}
+@media(max-width:380px){
+  .topbar{gap:2px}
+  .month-title{font-size:15px}
+  .icon-btn{width:32px;height:32px}
+  .today-btn{height:32px;padding:0 7px;font-size:12.5px}
+}
 /* day panel / rows */
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px}
+.panel{background:var(--surface-bg);border:1px solid var(--border-bg);border-radius:16px;padding:14px}
 .panel h2{margin:0;font-size:17px}
 .panel .sub{color:var(--dim);font-size:13px;margin-top:2px}
 .panel-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .add-row{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .mini-btn{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 11px;border-radius:999px;
-  border:1px solid var(--border);background:var(--surface2);font-size:13px;font-weight:700}
+  border:1px solid var(--border-bg);background:var(--surface2-bg);font-size:13px;font-weight:700}
 .mini-btn svg{width:14px;height:14px}
 .rows{display:grid;gap:6px;margin-top:12px}
 .row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 11px;border-radius:5px;
-  background:var(--surface);border:1px solid var(--border);min-height:48px}
+  background:var(--surface-bg);border:1px solid var(--border-bg);min-height:48px}
 .row .bar{flex:none;width:5px;align-self:stretch;border-radius:3px}
 .row .main{flex:1;min-width:0}
 .row .t{font-weight:700;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
@@ -136,8 +224,8 @@ textarea{min-height:72px;resize:vertical}
 .date-head .hol{color:var(--holiday);font-size:12.5px;font-weight:800}
 .date-head .sea{color:var(--seasonal-label);font-size:12.5px;font-weight:800}
 /* week */
-.week-list{display:grid;gap:10px;margin-top:12px}
-.week-day{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 13px}
+.week-list{display:grid;gap:10px;margin-top:8px}
+.week-day{background:var(--surface-bg);border:1px solid var(--border-bg);border-radius:14px;padding:11px 13px}
 .week-day.selected{box-shadow:inset 0 0 0 2px var(--accent)}
 .week-day .wd-head{display:flex;align-items:baseline;gap:9px;width:100%;text-align:left;padding:2px 0 6px}
 .week-day .wd-head .d{font-size:16px;font-weight:800}
@@ -150,22 +238,27 @@ textarea{min-height:72px;resize:vertical}
 .quick input{flex:1}
 .primary-btn{background:var(--accent);color:var(--on-accent);font-weight:800;border-radius:11px;padding:0 18px;min-height:42px;flex:none}
 .filter-row{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
-.filter-row button{padding:6px 15px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:700;font-size:13.5px}
+.filter-row button{padding:6px 15px;border-radius:999px;border:1px solid var(--border-bg);background:var(--surface-bg);font-weight:700;font-size:13.5px}
 .filter-row button[aria-pressed="true"]{background:var(--today-bg);color:#fff;border-color:var(--today-bg)}
-/* fab */
-.fab-zone{position:fixed;right:18px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px;
-  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.fab-menu{display:grid;gap:8px;justify-items:end}
+/* 追加ボタン：右上・設定の横。サイズは .icon-btn と共通（同じ大きさ）で、
+   透明度の設定には含めず常に不透明。メニューはボタンの下に開く。 */
+.fab-zone{position:relative;flex:none}
+.fab-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:50;
+  display:grid;gap:8px;justify-items:end}
 .fab-menu button{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 17px;border-radius:999px;
-  background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);font-weight:800;font-size:14.5px}
-.fab-menu svg{width:16px;height:16px}
-.fab{width:58px;height:58px;border-radius:999px;background:var(--today-bg);color:#fff;font-size:30px;line-height:1;
-  display:grid;place-items:center;box-shadow:var(--shadow)}
+  background:var(--today-bg);color:#fff;border:1px solid var(--today-bg);box-shadow:var(--shadow);
+  font-weight:800;font-size:14.5px;white-space:nowrap}
+.fab-menu svg{width:16px;height:16px;flex:none}
+.fab{background:var(--today-bg);border-color:var(--today-bg);color:#fff;
+  font-size:22px;line-height:1;box-shadow:var(--shadow)}
 /* sheet */
 .overlay{position:fixed;inset:0;z-index:60;background:rgba(8,14,12,.48);display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:640px){.overlay{align-items:center;padding:20px}}
-.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet{background:color-mix(in srgb,var(--surface) calc(var(--sheet-alpha)*100%),transparent);width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:640px){.sheet{border-radius:20px}}
+body.has-bg .sheet{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.overlay.adjusting{background:rgba(8,14,12,.16)}
+.overlay.adjusting .sheet{--sheet-alpha:.42;backdrop-filter:none;-webkit-backdrop-filter:none}
 .sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .sheet-head h2{margin:0;font-size:18px;flex:1}
 .field{margin-top:13px}
@@ -191,15 +284,17 @@ textarea{min-height:72px;resize:vertical}
 .note{color:var(--dim);font-size:13px;line-height:1.75;margin-top:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:80;background:var(--today-bg);color:#fff;
   padding:11px 19px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:var(--shadow);max-width:92vw;text-align:center;
-  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){
-  .sheet{animation:up .22s ease-out}
+  .sheet{animation:up .22s ease-out;transition:background .18s ease}
+  .overlay{transition:background .18s ease}
   @keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
 }
 </style>
 </head>
 <body>
+<div id="bgLayer" aria-hidden="true"><img id="bgImage" alt="" hidden /><div id="bgScrim"></div></div>
 <div class="wrap">
   <header class="topbar">
     <h1 class="month-title" id="title">カレンダー</h1>
@@ -210,24 +305,24 @@ textarea{min-height:72px;resize:vertical}
     <button class="icon-btn" id="jumpBtn" aria-label="日付へ移動"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button class="icon-btn" id="searchBtn" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>
     <button class="icon-btn" id="settingsBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.07-.4.1-.8.1-1.2Z"/></svg></button>
+    <div class="fab-zone">
+      <button type="button" class="icon-btn fab" id="fab" aria-label="追加" aria-expanded="false" aria-haspopup="true">＋</button>
+      <div class="fab-menu" id="fabMenu" hidden>
+        <button type="button" data-add="anniv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5C8 3 12 3.5 12 8Zm0 0s4 0 4-2.5C16 3 12 3.5 12 8Z"/></svg>記念日を追加</button>
+        <button type="button" data-add="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Todoを追加</button>
+        <button type="button" data-add="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>予定を追加</button>
+      </div>
+    </div>
     <nav class="tabs" aria-label="表示切替" id="tabs"></nav>
   </header>
-  <div id="hint"></div>
   <div class="notice" id="notice"></div>
   <main id="view"></main>
 </div>
 
-<div class="fab-zone">
-  <div class="fab-menu" id="fabMenu" hidden>
-    <button data-add="anniv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-2.5C8 3 12 3.5 12 8Zm0 0s4 0 4-2.5C16 3 12 3.5 12 8Z"/></svg>記念日を追加</button>
-    <button data-add="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Todoを追加</button>
-    <button data-add="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>予定を追加</button>
-  </div>
-  <button class="fab" id="fab" aria-label="追加" aria-expanded="false">＋</button>
-</div>
 <div id="modalRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
 <input type="file" id="importFile" accept="application/json,.json" class="sr-only" aria-label="バックアップファイルを選ぶ" />
+<input type="file" id="bgFile" accept="image/*" class="sr-only" aria-label="背景画像を選ぶ" />
 <script>
 "use strict";
 /* カレンダー＆Todo（配布版）
@@ -396,7 +491,8 @@ var ANNIV_REMINDERS=[[null,"なし"],[0,"当日"],[1,"1日前から"],[3,"3日�
   [7,"1週間前から"],[14,"2週間前から"],[30,"1か月前から"]];
 
 /* ---- 状態（localStorage） ---- */
-var defaultSettings={weekStart:0,showHolidays:true,showSeasonal:true,showCompleted:true};
+var defaultSettings={weekStart:0,showHolidays:true,showSeasonal:true,showCompleted:true,
+  bgScale:1,bgX:0,bgY:0,bgCardOpacity:0.2,bgBorderOpacity:0,bgTextTransparency:0};
 var state={events:[],todos:[],anniversaries:[],settings:Object.assign({},defaultSettings)};
 var storageOK=true;
 function loadState(){
@@ -418,6 +514,94 @@ function saveState(){
     toast("このブラウザでは保存できませんでした。設定からバックアップを保存してください"); } }
 }
 loadState();
+
+/* ---- 背景画像（このブラウザの中だけに保存。バックアップには含まれません） ---- */
+var BG_KEY="calendar-todo-dist-bg-v1";
+var bgImageData=null;
+try{ var savedBg=localStorage.getItem(BG_KEY);
+  if(savedBg&&savedBg.indexOf("data:image/")===0) bgImageData=savedBg;
+}catch(e){}
+function clampNum(v,min,max,fallback){
+  v=Number(v); if(!isFinite(v)) return fallback;
+  return Math.min(max,Math.max(min,v));
+}
+function applyBackground(){
+  var img=document.getElementById("bgImage"),st=state.settings;
+  var scale=clampNum(st.bgScale,0.5,3,1),x=clampNum(st.bgX,-50,50,0),
+      y=clampNum(st.bgY,-50,50,0),trans=clampNum(st.bgCardOpacity,0,1,0.2),
+      borderTrans=clampNum(st.bgBorderOpacity,0,1,0),
+      textTrans=clampNum(st.bgTextTransparency,0,1,0);
+  if(bgImageData){
+    if(img.getAttribute("src")!==bgImageData) img.src=bgImageData;
+    img.hidden=false;
+    img.style.transform="translate("+x+"%,"+y+"%) scale("+scale+")";
+  }else{ img.hidden=true; img.removeAttribute("src"); }
+  document.body.classList.toggle("has-bg",!!bgImageData);
+  document.documentElement.style.setProperty("--surface-alpha",
+    String(bgImageData?1-trans:1));
+  document.documentElement.style.setProperty("--scrim-opacity",
+    String(bgImageData?0.22*(1-trans):0));
+  document.documentElement.style.setProperty("--card-blur",
+    (bgImageData?6*(1-trans):0)+"px");
+  document.documentElement.style.setProperty("--border-alpha",
+    String(bgImageData?1-borderTrans:1));
+  document.documentElement.style.setProperty("--text-alpha",
+    String(bgImageData?1-textTrans:1));
+  document.documentElement.style.setProperty("--sheet-alpha",
+    String(bgImageData?0.94:1));
+}
+function fileToBgDataUrl(file,cb){
+  function draw(source,w,h){
+    try{
+      var scale=Math.min(1,1440/Math.max(w,h));
+      var canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(w*scale));
+      canvas.height=Math.max(1,Math.round(h*scale));
+      var ctx=canvas.getContext("2d");
+      ctx.fillStyle=getComputedStyle(document.body).backgroundColor||"#888";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      cb(null,canvas.toDataURL("image/jpeg",0.8));
+    }catch(e){ cb(e); }
+  }
+  function viaImg(){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){ draw(im,im.naturalWidth,im.naturalHeight);
+      URL.revokeObjectURL(url); };
+    im.onerror=function(){ URL.revokeObjectURL(url); cb(new Error("load")); };
+    im.src=url;
+  }
+  if(window.createImageBitmap){
+    var attempt;
+    try{ attempt=createImageBitmap(file,{imageOrientation:"from-image"}); }
+    catch(e){ attempt=null; }
+    if(attempt&&attempt.then){
+      attempt.then(function(bmp){ draw(bmp,bmp.width,bmp.height);
+        if(bmp.close) bmp.close(); },
+        function(){ createImageBitmap(file).then(function(bmp){
+          draw(bmp,bmp.width,bmp.height); if(bmp.close) bmp.close();
+        },viaImg); });
+      return;
+    }
+  }
+  viaImg();
+}
+function setBackgroundFile(file){
+  fileToBgDataUrl(file,function(err,dataUrl){
+    if(err||!dataUrl){ toast("画像を読み込めませんでした。別の画像で試してください"); return; }
+    try{ localStorage.setItem(BG_KEY,dataUrl); }
+    catch(e){ toast("画像を保存できませんでした。別の画像で試してください"); return; }
+    bgImageData=dataUrl;
+    applyBackground(); refreshBgSettings();
+    toast("背景を設定しました");
+  });
+}
+function clearBackground(){
+  try{ localStorage.removeItem(BG_KEY); }catch(e){}
+  bgImageData=null;
+  applyBackground(); refreshBgSettings();
+  toast("背景画像を外しました");
+}
 
 var view="month";
 var cursor=todayKey();      /* 表示中の月／週の基準日 */
@@ -546,14 +730,6 @@ function renderNotice(){
     return '<button type="button" class="notice-item'+(it.warn?" warn":"")+'" '+attr+">"
       +'<span class="dot"></span><span>'+esc(it.text)+"</span></button>";
   }).join("");
-}
-function renderHint(){
-  var empty=!state.events.length&&!state.todos.length&&!state.anniversaries.length;
-  document.getElementById("hint").innerHTML=empty
-    ?'<p class="hint"><b>右下の＋</b>から予定・Todo・記念日を追加できます。'
-     +"入力したデータはこのブラウザの中だけに保存され、サーバーには送信されません。"
-     +"機種変更やブラウザのデータ削除に備えて、設定からバックアップを保存しておくのがおすすめです。</p>"
-    :"";
 }
 
 /* ---- 月表示 ---- */
@@ -691,7 +867,7 @@ function renderAgenda(){
       +overdue.map(function(t){ return todoRow(t,true); }).join("")+"</div>";
   }
   if(!sorted.length&&!overdue.length)
-    return '<p class="empty">今後90日の記念日・行事・予定・Todoはありません。<br>右下の＋から追加できます。</p>';
+    return '<p class="empty">今後90日の記念日・行事・予定・Todoはありません。<br>右上の＋から追加できます。</p>';
   sorted.forEach(function(date){
     var hol=state.settings.showHolidays?holidayName(date):null;
     var rows=dayRowsHtml(date,false);
@@ -1101,11 +1277,88 @@ function importBackup(file){
       state.todos=Array.isArray(data.todos)?data.todos:[];
       state.anniversaries=Array.isArray(data.anniversaries)?data.anniversaries:[];
       if(data.settings) state.settings=Object.assign({},defaultSettings,data.settings);
-      saveState(); closeSheet(); render();
+      saveState(); applyBackground(); closeSheet(); render();
       toast("バックアップを読み込みました");
     }catch(e){ toast("読み込めませんでした。バックアップファイルか確認してください"); }
   };
   reader.readAsText(file);
+}
+
+/* ---- 設定：背景 ---- */
+function bgSliderHtml(key,label,min,max,step,value,valueLabel){
+  return '<div class="field"><div class="slider-head">'
+    +'<label for="bg-'+key+'" style="margin:0">'+label+"</label>"
+    +'<span class="val" id="bg-'+key+'-val">'+valueLabel+"</span></div>"
+    +'<input type="range" id="bg-'+key+'" data-bg-slider="'+key+'" min="'+min
+    +'" max="'+max+'" step="'+step+'" value="'+value+'" aria-label="'+label+'"></div>';
+}
+function bgValueLabel(key,v){
+  if(key==="bgScale") return Math.round(v*100)+"%";
+  if(key==="bgCardOpacity"||key==="bgBorderOpacity"||key==="bgTextTransparency") return Math.round(v*100)+"%";
+  return (v>0?"+":"")+Math.round(v)+"%";
+}
+function bgSettingsHtml(){
+  var st=state.settings,html="";
+  html+='<button type="button" class="wide-btn" id="bgPickBtn"><span>'
+    +(bgImageData?"背景画像を変える":"背景画像を選ぶ")
+    +"<small>写真をカレンダーの背景に表示します。画像はこの端末のブラウザ内にだけ保存され、"
+    +"バックアップには含まれません。</small></span></button>";
+  if(!bgImageData)
+    return html+'<p class="note">画像を選ぶと、拡大率・位置・カードと枠線と文字の透明度を調整できます。</p>';
+  html+='<button type="button" class="wide-btn" id="bgClearBtn"><span>背景画像を外す</span></button>'
+    +bgSliderHtml("bgScale","拡大率",0.5,3,0.01,
+        clampNum(st.bgScale,0.5,3,1),bgValueLabel("bgScale",clampNum(st.bgScale,0.5,3,1)))
+    +bgSliderHtml("bgX","横位置",-50,50,0.5,
+        clampNum(st.bgX,-50,50,0),bgValueLabel("bgX",clampNum(st.bgX,-50,50,0)))
+    +bgSliderHtml("bgY","縦位置",-50,50,0.5,
+        clampNum(st.bgY,-50,50,0),bgValueLabel("bgY",clampNum(st.bgY,-50,50,0)))
+    +bgSliderHtml("bgCardOpacity","カードの透明度",0,1,0.01,
+        clampNum(st.bgCardOpacity,0,1,0.2),
+        bgValueLabel("bgCardOpacity",clampNum(st.bgCardOpacity,0,1,0.2)))
+    +bgSliderHtml("bgBorderOpacity","枠線の透明度",0,1,0.01,
+        clampNum(st.bgBorderOpacity,0,1,0),
+        bgValueLabel("bgBorderOpacity",clampNum(st.bgBorderOpacity,0,1,0)))
+    +bgSliderHtml("bgTextTransparency","文字の透明度",0,1,0.01,
+        clampNum(st.bgTextTransparency,0,1,0),
+        bgValueLabel("bgTextTransparency",clampNum(st.bgTextTransparency,0,1,0)))
+    +'<button type="button" class="wide-btn" id="bgResetBtn"><span>拡大・位置をリセット</span></button>';
+  return html;
+}
+function bindBgSettings(){
+  var pick=document.getElementById("bgPickBtn");
+  if(pick) pick.addEventListener("click",function(){
+    document.getElementById("bgFile").click(); });
+  var clear=document.getElementById("bgClearBtn");
+  if(clear) clear.addEventListener("click",clearBackground);
+  var reset=document.getElementById("bgResetBtn");
+  if(reset) reset.addEventListener("click",function(){
+    state.settings.bgScale=1; state.settings.bgX=0; state.settings.bgY=0;
+    saveState(); applyBackground(); refreshBgSettings();
+  });
+  document.querySelectorAll("[data-bg-slider]").forEach(function(input){
+    var key=input.getAttribute("data-bg-slider");
+    function overlay(){ return document.querySelector(".overlay"); }
+    input.addEventListener("pointerdown",function(){
+      var ov=overlay(); if(ov) ov.classList.add("adjusting"); });
+    input.addEventListener("input",function(){
+      var v=Number(input.value);
+      state.settings[key]=v;
+      var lab=document.getElementById("bg-"+key+"-val");
+      if(lab) lab.textContent=bgValueLabel(key,v);
+      var ov=overlay(); if(ov) ov.classList.add("adjusting");
+      applyBackground();
+    });
+    input.addEventListener("change",function(){
+      saveState();
+      var ov=overlay(); if(ov) ov.classList.remove("adjusting");
+    });
+    input.addEventListener("blur",function(){
+      var ov=overlay(); if(ov) ov.classList.remove("adjusting"); });
+  });
+}
+function refreshBgSettings(){
+  var box=document.getElementById("bgSettings");
+  if(box){ box.innerHTML=bgSettingsHtml(); bindBgSettings(); }
 }
 
 /* ---- 設定 ---- */
@@ -1113,13 +1366,18 @@ function openSettings(){
   var s=state.settings;
   var doneCount=state.todos.filter(function(t){ return t.completed; }).length;
   openSheet("設定",
-    '<div class="field" style="margin-top:0"><span class="lab">週の始まり</span>'
+    '<p class="hint"><b>右上の＋</b>から予定・Todo・記念日を追加できます。'
+    +"入力したデータはこのブラウザの中だけに保存され、サーバーには送信されません。"
+    +"機種変更やブラウザのデータ削除に備えて、下の「データ」からバックアップを保存しておくのがおすすめです。</p>"
+    +'<div class="field"><span class="lab">週の始まり</span>'
     +segHtml("weekStart",[["0","日曜"],["1","月曜"]],s.weekStart)+"</div>"
     +'<div style="margin-top:8px">'
     +'<label class="switch-row"><span>祝日を表示する</span><input type="checkbox" id="setHolidays" aria-label="祝日を表示する"'+(s.showHolidays?" checked":"")+'></label>'
     +'<label class="switch-row"><span>行事（節分・お盆・クリスマスなど）を表示する</span><input type="checkbox" id="setSeasonal" aria-label="行事を表示する"'+(s.showSeasonal?" checked":"")+'></label>'
     +'<label class="switch-row"><span>完了したTodoをカレンダーに表示する</span><input type="checkbox" id="setCompleted" aria-label="完了したTodoをカレンダーに表示する"'+(s.showCompleted?" checked":"")+'></label>'
     +"</div>"
+    +'<h3 class="sec-title">背景</h3>'
+    +'<div id="bgSettings">'+bgSettingsHtml()+"</div>"
     +'<h3 class="sec-title">データ</h3>'
     +'<button type="button" class="wide-btn" id="exportBtn"><span>バックアップを保存する'
     +'<small>予定・Todo・記念日・設定を1つのファイルに書き出します。機種変更やブラウザのデータ削除に備えて保存しておくと安心です。</small></span></button>'
@@ -1143,6 +1401,7 @@ function openSettings(){
     b.addEventListener("click",function(){ setTimeout(apply,0); }); });
   ["setHolidays","setSeasonal","setCompleted"].forEach(function(id){
     document.getElementById(id).addEventListener("change",apply); });
+  bindBgSettings();
   document.getElementById("exportBtn").addEventListener("click",exportBackup);
   document.getElementById("icsBtn").addEventListener("click",exportIcs);
   document.getElementById("importBtn").addEventListener("click",function(){
@@ -1184,7 +1443,7 @@ function render(){
   document.getElementById("nextBtn").style.visibility=nav?"visible":"hidden";
   document.getElementById("prevBtn").setAttribute("aria-label",view==="week"?"前の週":"前の月");
   document.getElementById("nextBtn").setAttribute("aria-label",view==="week"?"次の週":"次の月");
-  renderHint(); renderNotice();
+  renderNotice();
   var main=document.getElementById("view");
   main.innerHTML=view==="month"?renderMonth()
     :view==="week"?renderWeek()
@@ -1219,6 +1478,7 @@ document.addEventListener("click",function(e){
   var t=e.target;
   function closest(sel){ return t.closest?t.closest(sel):null; }
   var el;
+  if(!closest(".fab-zone")) hideFabMenu();
   if((el=closest("[data-close]"))){ closeSheet(); return; }
   if(t.hasAttribute&&t.hasAttribute("data-overlay")){ closeSheet(); return; }
   if((el=closest("[data-seg-value]"))){
@@ -1278,6 +1538,10 @@ document.getElementById("todayBtn").addEventListener("click",function(){
 document.getElementById("jumpBtn").addEventListener("click",openJump);
 document.getElementById("searchBtn").addEventListener("click",openSearch);
 document.getElementById("settingsBtn").addEventListener("click",openSettings);
+document.getElementById("bgFile").addEventListener("change",function(e){
+  if(e.target.files&&e.target.files[0]) setBackgroundFile(e.target.files[0]);
+  e.target.value="";
+});
 document.getElementById("importFile").addEventListener("change",function(e){
   if(e.target.files&&e.target.files[0]) importBackup(e.target.files[0]);
   e.target.value="";
@@ -1287,6 +1551,7 @@ var lastToday=todayKey();
 setInterval(function(){
   if(todayKey()!==lastToday){ lastToday=todayKey(); render(); }
 },60000);
+applyBackground();
 render();
 if(!storageOK) toast("このブラウザでは自動保存が使えません。設定からバックアップを保存してください");
 </script>
