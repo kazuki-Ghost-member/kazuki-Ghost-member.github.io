@@ -832,8 +832,8 @@
   .song-list .count{flex:none;font-size:12.5px;color:var(--muted);font-weight:700}
   .song-empty{display:none;text-align:center;color:var(--muted);font-size:14px;padding:18px 0 6px}
 
-  /* ---- リストページ（有料プラン）：一枚目の右に追加する専用ページ ----
-     一枚目にはカードを置かず、タグとリンクボタンの間に有料プランと分かる
+  /* ---- リストページ（追加ページの見本）：一枚目の右に追加する専用ページ ----
+     一枚目にはカードを置かず、タグとリンクボタンの間に追加ページの例と分かる
      細いタブ状の案内だけを置きます。ページのどこでも左にスワイプ
      （またはタブをタップ）で、右側からページが開きます。ページの中身は歌枠リスト／ゲームリスト
      など自由に設定できる想定で、見本ではタブで切り替えて表示します。 */
@@ -856,7 +856,7 @@
     width:100%;min-height:68px;cursor:pointer;font:inherit;text-align:left;
     display:grid;align-items:center;column-gap:7px;
     /* 左右に同じ幅の列を置き、矢印が左でも右でも
-       有料プランバッジ（と説明）の開始位置が上下で揃うようにする。
+       バッジ（と説明）の開始位置が上下で揃うようにする。
        その分、余白を詰めて文字サイズも少し落とす */
     grid-template-columns:12px minmax(0,1fr) 12px;
     grid-template-areas:". main arrow" ". note arrow";
@@ -962,27 +962,112 @@
     letter-spacing:.14em;
   }
 
+  /* 左ページの3タブ（依頼の前に／全体の流れ／料金表）。
+     依頼・相談フォームはこのカードより上（作成条件の見出しより上）に
+     別カードで置き、タブの切り替えとは独立して開閉する。
+     長いパネル（料金表）を読んでいる間も切り替えられるよう、
+     タブバーは左ページのスクロール上部に貼り付く。 */
+  .conditions-sticky{
+    position:sticky;top:10px;z-index:5;
+    display:grid;margin:10px 0 4px;
+    background:rgba(38,24,84,.72);
+    border:1px solid rgba(232,200,119,.65);
+    border-radius:24px;padding:5px;
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    box-shadow:0 6px 16px rgba(20,12,50,.30);
+  }
+  .conditions-tabs{
+    display:flex;gap:4px;
+    background:rgba(255,255,255,.10);
+    border-radius:999px;padding:3px;
+  }
+  .conditions-view-tab{
+    flex:1;min-width:0;min-height:44px;border:0;border-radius:999px;
+    background:transparent;color:var(--muted);
+    font:inherit;font-size:clamp(13px,3.8vw,14.5px);font-weight:800;
+    white-space:nowrap;cursor:pointer;padding:0 4px;
+    text-shadow:var(--text-outline);
+    -webkit-tap-highlight-color:transparent;
+    transition:background .25s ease,color .25s ease;
+  }
+  .conditions-view-tab.is-active{
+    background:linear-gradient(180deg,#f6e2a8,#e8c877);
+    color:#5b4300;text-shadow:none;
+    box-shadow:0 3px 10px rgba(20,12,50,.30);
+  }
+  .conditions-view-tab:focus-visible{
+    outline:2px solid var(--theme-gold);outline-offset:2px;
+  }
+  .conditions-panel[hidden]{display:none}
+  .conditions-panel>.conditions-section:first-child>.conditions-overview-title{margin-top:8px}
+
+  /* 目次は置かず、項目ごとの見出し（トグル）を並べて見せる。
+     初期状態は全て畳んであり、見出しをタップした項目だけ開く */
+  /* 貼り付くタブ枠の高さ分、余白を取る */
+  .conditions-panel [id]{scroll-margin-top:84px}
+
   .conditions-overview-title{
     font-family:"Zen Maru Gothic",sans-serif;font-size:15.5px;
-    margin:20px 0 2px;color:#fff;display:flex;align-items:center;gap:7px;
+    margin:8px 0 0;color:#fff;display:flex;align-items:center;gap:7px;
   }
   .conditions-overview-title .star{color:var(--theme-gold);font-size:13.5px}
-  .custom-list{margin:8px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.6}
-  .custom-list li{padding:8px 0 8px 26px;position:relative;border-top:1px solid var(--line)}
+  /* 見出しセクションの開閉（トグル）：見出し全体をボタンにし、
+     内容は項目ごとに開閉する。初期状態は全て畳んだまま。
+     押せることが分かるよう、薄い背景＋金の縁と
+     右端の「開く／閉じる」ピルを付ける。高さは44px以上。 */
+  .conditions-toggle{
+    flex:1;min-width:0;min-height:44px;cursor:pointer;
+    display:flex;align-items:center;gap:7px;text-align:left;
+    padding:7px 9px 7px 11px;border-radius:14px;
+    background:rgba(38,24,84,.30);color:#fff;
+    border:1px solid rgba(232,200,119,.55);
+    font:inherit;
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .conditions-toggle:active{transform:scale(.99)}
+  @media(hover:hover){.conditions-toggle:hover{filter:brightness(1.08)}}
+  .conditions-toggle:focus-visible{
+    outline:2px solid var(--theme-gold);outline-offset:2px;
+  }
+  .conditions-toggle-label{flex:1;min-width:0;line-height:1.45}
+  .conditions-toggle-state{
+    flex:none;display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--theme-gold-soft);border-radius:999px;
+    padding:4px 10px;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:11.5px;font-weight:800;color:var(--theme-gold);
+    line-height:1.4;text-shadow:var(--text-outline);
+  }
+  .conditions-toggle .toggle-chevron{
+    font-size:11px;line-height:1;
+    transition:transform .2s ease;
+  }
+  .conditions-toggle[aria-expanded="false"] .toggle-chevron{
+    transform:rotate(-90deg);
+  }
+  .conditions-section-body[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){
+    .conditions-toggle,
+    .conditions-toggle .toggle-chevron{transition:none}
+  }
+  .custom-list{margin:6px 0 0;padding:0;list-style:none;font-size:14px;line-height:1.6}
+  .custom-list li{padding:6px 0 6px 26px;position:relative;border-top:1px solid var(--line)}
   .custom-list li::before{content:"✦";position:absolute;left:2px;color:var(--theme-gold)}
-  .conditions-lead{margin:0 0 4px;font-size:14px;line-height:1.75;font-weight:700}
+  .conditions-lead{margin:0;font-size:14px;line-height:1.65;font-weight:700}
   .custom-list .note,.flow-list .note{
     display:block;margin-top:2px;font-size:12.5px;line-height:1.65;
     color:var(--muted);font-weight:700;
   }
-  .conditions-note{margin:10px 2px 0;font-size:12.5px;line-height:1.7;color:var(--muted);font-weight:700}
-  .flow-list{margin:8px 0 0;padding:0;list-style:none;counter-reset:flow;font-size:14px;line-height:1.6}
+  .conditions-note{margin:8px 2px 0;font-size:12.5px;line-height:1.65;color:var(--muted);font-weight:700}
+  .flow-list{margin:6px 0 0;padding:0;list-style:none;counter-reset:flow;font-size:14px;line-height:1.6}
   .flow-list li{
     counter-increment:flow;position:relative;
-    padding:8px 0 8px 34px;border-top:1px solid var(--line);
+    padding:6px 0 6px 34px;border-top:1px solid var(--line);
   }
   .flow-list li::before{
-    content:counter(flow);position:absolute;left:0;top:8px;
+    content:counter(flow);position:absolute;left:0;top:6px;
     width:22px;height:22px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,#f6e2a8,#e8c877);color:#5b4300;
@@ -1093,19 +1178,15 @@
 
   /* ---- 料金表：スマホ向けにプランごとに積み上げる ---- */
   .sec-sub strong{color:var(--theme-gold)}
-  .plan-list{display:grid;gap:12px;margin-top:12px}
+  .conditions-section-body>.plan{margin-top:8px}
   .plan{
     background:rgba(38,24,84,.30);
     border:1px solid rgba(232,200,119,.55);
-    border-radius:16px;padding:16px;
+    border-radius:16px;padding:12px 14px 13px;
   }
   .plan-head{
     display:flex;flex-wrap:wrap;gap:8px;
-    align-items:center;justify-content:space-between;
-  }
-  .plan h4{
-    margin:0;font-family:"Zen Maru Gothic",sans-serif;
-    font-size:16.5px;color:#fff;
+    align-items:center;justify-content:flex-end;
   }
   .plan-price{
     flex:none;
@@ -1114,31 +1195,27 @@
     border-radius:999px;padding:4px 11px;
     box-shadow:0 3px 10px rgba(20,12,50,.30);
   }
-  .plan-lead{margin:6px 0 0;font-size:13.5px;font-weight:800;color:var(--theme-gold);line-height:1.55}
-  .plan ul{margin:8px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.65}
-  .plan li{padding:7px 0 7px 20px;position:relative;border-top:1px solid var(--line)}
-  .plan li::before{content:"✦";position:absolute;left:0;top:8px;font-size:11px;color:var(--theme-gold)}
+  .plan-lead{margin:4px 0 0;font-size:13.5px;font-weight:800;color:var(--theme-gold);line-height:1.55}
+  .plan ul{margin:6px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.65}
+  .plan li{padding:6px 0 6px 20px;position:relative;border-top:1px solid var(--line)}
+  .plan li::before{content:"✦";position:absolute;left:0;top:7px;font-size:11px;color:var(--theme-gold)}
   .price-note{
-    margin:12px 2px 0;font-size:12.5px;line-height:1.7;
+    margin:9px 2px 0;font-size:12.5px;line-height:1.65;
     color:var(--muted);font-weight:700;
   }
   /* 料金の目安：最安と最高を料金表の冒頭で一目で分かるようにする */
   .price-range{
-    margin-top:12px;padding:14px;border-radius:16px;
+    margin-top:8px;padding:12px;border-radius:16px;
     background:rgba(232,200,119,.14);
     border:1.5px dashed var(--theme-gold-soft);
   }
-  .price-range-title{
-    margin:0;font-size:13.5px;font-weight:800;color:var(--theme-gold);
-    line-height:1.55;text-align:center;
-  }
   .price-range-grid{
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
   }
   .price-range-item{
     background:rgba(38,24,84,.30);
     border:1px solid rgba(232,200,119,.55);
-    border-radius:14px;padding:12px 10px;text-align:center;
+    border-radius:14px;padding:10px;text-align:center;
   }
   .price-range-label{
     display:inline-block;
@@ -1146,9 +1223,9 @@
     font-size:11px;font-weight:800;letter-spacing:.08em;
     border-radius:999px;padding:3px 12px;text-shadow:none;
   }
-  /* 作成（初回のみ）と管理（月額）を別の行に分け、同じ会計に見えないようにする */
-  .price-range-lines{margin-top:10px}
-  .price-range-line{padding:7px 0}
+  /* 初月（作成費用のみ）と翌月以降（月額500円・公開＋修正2回込み）を別の行に分け、同じ会計に見えないようにする */
+  .price-range-lines{margin-top:8px}
+  .price-range-line{padding:6px 0}
   .price-range-line + .price-range-line{border-top:1px solid var(--line)}
   .price-range-kind{
     display:block;font-size:11px;font-weight:800;
@@ -1164,30 +1241,25 @@
     font-size:11.5px;font-weight:700;line-height:1.6;color:var(--muted);
   }
   .price-range-foot{
-    margin:10px 2px 0;font-size:12px;line-height:1.65;
+    margin:8px 2px 0;font-size:12px;line-height:1.6;
     color:var(--muted);font-weight:700;text-align:center;
   }
 
   /* ---- 支払いスケジュール（バー形式） ----
      公開月・翌月・翌々月の3区画を同じ時間軸で並べ、前半／後半納品の
-     2パターンで「作成費用に含む期間」と「月額期間」の境目と支払日（◆）が
-     比べられるようにする。金＝作成費用に含む、紫（斜線）＝月額期間。 */
+     2パターンで「初月（作成費用のみ）」と「翌月以降」の境目と支払期間（◆）が
+     比べられるようにする。金＝初月（作成費用のみ）、紫（斜線）＝翌月以降（月額500円・公開＋修正2回込み）。 */
   .pay-schedule{
-    margin-top:16px;padding:16px 14px 14px;border-radius:16px;
+    margin-top:8px;padding:12px;border-radius:16px;
     background:rgba(38,24,84,.30);
     border:1px solid rgba(232,200,119,.55);
   }
-  .pay-schedule-title{
-    margin:0;font-family:"Zen Maru Gothic",sans-serif;
-    font-size:16.5px;color:#fff;display:flex;align-items:center;gap:7px;
-  }
-  .pay-schedule-title .star{color:var(--theme-gold);font-size:13.5px}
   .pay-schedule-lead{
-    margin:7px 0 0;font-size:13px;line-height:1.7;font-weight:700;
+    margin:0;font-size:13px;line-height:1.65;font-weight:700;
   }
   .pay-schedule-lead strong{color:var(--theme-gold)}
   .pay-legend{
-    display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:11px;
+    display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:9px;
     font-size:11.5px;font-weight:800;color:var(--muted);line-height:1.5;
   }
   .pay-legend span{display:inline-flex;align-items:center;gap:6px}
@@ -1202,9 +1274,9 @@
       linear-gradient(180deg,#8a6fd1,#5d439e);
   }
   .pay-legend .pay-legend-mark{color:var(--theme-gold);font-size:13px}
-  .pay-pattern{margin-top:18px}
+  .pay-pattern{margin-top:14px}
   .pay-pattern + .pay-pattern{
-    margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+    margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
   }
   .pay-pattern-head{
     display:flex;flex-wrap:wrap;gap:6px 10px;
@@ -1221,10 +1293,10 @@
     color:var(--muted);line-height:1.6;
   }
   .pay-example strong{color:var(--theme-gold)}
-  /* バー本体：上部に支払日ラベル（日付＋何月分か）の2行分の余白を取る */
+  /* バー本体：上部に支払期間ラベル（期間＋何月分か）の2行分の余白を取る */
   .pay-bar-wrap{position:relative;margin-top:6px;padding-top:46px}
-  /* 支払日ラベル：バーの該当位置の真上に置き、細い線でバーへつなぐ。
-     「◆4/30まで／5月分」のように2行にして、スマホ幅でも隣と重ならない幅に収める */
+  /* 支払期間ラベル：バーの該当位置の真上に置き、細い線でバーへつなぐ。
+     「◆4/20〜4/30／5〜7月分」のように2行にして、スマホ幅でも隣と重ならない幅に収める */
   .pay-mark{
     position:absolute;top:0;transform:translateX(-50%);
     font-size:11px;font-weight:800;color:var(--theme-gold);
@@ -1238,7 +1310,7 @@
     width:2px;height:15px;background:var(--theme-gold);
     transform:translateX(-50%);
   }
-  /* 支払日の◆：バーの上端に重ねる */
+  /* 支払期間の◆：バーの上端に重ねる */
   .pay-diamond{
     position:absolute;top:46px;z-index:2;
     transform:translate(-50%,-50%);
@@ -1290,10 +1362,10 @@
   }
   .pay-pattern-note strong{color:var(--theme-gold)}
   .pay-schedule-note{
-    margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);
+    margin:13px 0 0;padding-top:10px;border-top:1px solid var(--line);
     font-size:12.5px;line-height:1.7;color:var(--muted);font-weight:700;
   }
-  /* 追加ページ冒頭（ページ名の上）の案内：有料プランで専用ページを追加できること */
+  /* 追加ページ冒頭（ページ名の上）の案内：追加ページ／見本・案内用ページの案内 */
   .paid-page-note{
     display:flex;gap:10px;align-items:flex-start;
     margin:0 0 18px;padding:13px 14px;border-radius:16px;
@@ -1301,13 +1373,34 @@
     border:1.5px dashed var(--theme-gold-soft);
     font-size:13.5px;line-height:1.65;font-weight:700;
   }
-  .paid-page-note .paid-badge{margin-left:0;margin-top:1px}
   .paid-page-note strong{color:var(--theme-gold)}
+  /* 左ページは上下の余白を少し詰める（右ページ・一枚目はそのまま） */
+  .conditions-page .list-page-inner{padding:14px 16px 28px}
+  .conditions-page .card{padding:18px 16px;margin-top:12px}
+  .conditions-page .paid-page-note{margin-bottom:12px;padding:10px 12px}
+  .conditions-page .sec-sub{margin-bottom:12px}
+  /* 見本・案内用の説明文は大きなカード（枠）の外に置く
+     （左ページ＝依頼・相談フォームの上／右ページ＝歌枠リストの枠の上）。
+     説明文自体をメインページ上部のSAMPLE注記（.sample-note）と同じ枠
+     （点線の金色枠・角丸・半透明の紫背景）で囲う */
+  .conditions-page .paid-page-note--outside,
+  .list-page .paid-page-note--outside{
+    margin:12px 0 0;padding:12px 14px;
+    background:rgba(46,32,92,.30);
+    border:1.5px dashed #e8c877;
+    border-radius:16px;
+  }
 
   /* ---- 依頼・相談フォーム（専用Gmailへ送信） ----
      入力欄は16px以上にして、スマホでタップしたときに画面が
      自動で拡大しないようにする。送信は FormSubmit の AJAX
      エンドポイント経由で専用アドレスへ届く。 */
+  /* 依頼・相談フォームの見出しトグル（作成条件の項目トグルと同型）。
+     初期状態は畳んであり、見出しをタップすると項目が開く。
+     畳むのは hidden で隠すだけなので、入力内容は消えない */
+  .inquiry-title{margin:0}
+  .inquiry-toggle{font-size:17px}
+  .inquiry-body{margin-top:12px}
   .inquiry-form{display:grid;gap:15px;margin-top:16px}
   .field{display:grid;gap:7px}
   .field label{
@@ -1480,7 +1573,7 @@
         linear-gradient(165deg, var(--theme-deep) 0%, var(--theme-main) 52%, var(--theme-sub) 100%);
       background-attachment:fixed;
     }
-    .sample-note{background:color-mix(in srgb, var(--theme-deep) 30%, transparent)}
+    .sample-note,.conditions-page .paid-page-note--outside,.list-page .paid-page-note--outside{background:color-mix(in srgb, var(--theme-deep) 30%, transparent)}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
@@ -1560,32 +1653,32 @@
          一枚目にはカードを置かず、タグとリンクボタンの間にこのタブ状の案内だけを置きます。
          左側に追加したページを、ページのどこでも右スワイプ、またはこのタブのタップで開きます。
          ページの中身は指定できること・ご用意いただくもの・推奨画像サイズ・
-         全体の流れ・料金表・月額管理終了時の扱い・お支払い・依頼・相談フォームです。 -->
+         全体の流れ・料金表・月額終了時の扱い・お支払い・依頼・相談フォームです。 -->
     <div class="conditions-tab-wrap" id="conditionsEntryTab">
       <button type="button" class="paid-list-tab conditions-tab" id="openConditionsPage"
         aria-label="作成条件・料金表を開く。料金・全体の流れ・依頼フォームを掲載しています。ページのどこでも右にスワイプでも開けます">
         <span class="paid-list-tab-arrow" aria-hidden="true">›</span>
         <span class="paid-list-tab-main">
-          <span class="paid-badge">有料プラン</span>
+          <span class="paid-badge">見本・案内用</span>
           <strong>📋 作成条件・料金表</strong>
         </span>
         <span class="paid-list-tab-note">料金・流れ・フォーム　右スワイプでも開けます →</span>
       </button>
     </div>
 
-    <!-- リストページへの入口（有料プラン）：
+    <!-- リストページへの入口（追加ページの見本）：
          作成条件・料金表のタブの下に置き、右側に追加した専用ページを
          ページのどこでも左スワイプ、またはこのタブのタップで開きます。
          バッジと説明は上の作成条件のタブに合わせ、ページ名だけ変えます。
          ページの中身は歌枠リスト／ゲームリストなど自由に設定できます。 -->
     <div class="paid-list-tab-wrap" id="listEntryTab">
       <button type="button" class="paid-list-tab" id="openListPage"
-        aria-label="有料プランのリストページを開く。歌枠リスト・ゲームリストなどの専用ページです。ページのどこでも左にスワイプでも開けます">
+        aria-label="追加ページの見本（リストページ）を開く。スタンダードプラン以上で追加できる専用ページの例です。ページのどこでも左にスワイプでも開けます">
         <span class="paid-list-tab-main">
-          <span class="paid-badge">有料プラン</span>
+          <span class="paid-badge">追加ページ例</span>
           <strong>🎤 歌枠リスト・🎮 ゲームリスト</strong>
         </span>
-        <span class="paid-list-tab-note">専用ページ追加可　← どこでも左スワイプで開けます</span>
+        <span class="paid-list-tab-note">スタンダード以上　← 左スワイプでも開けます</span>
         <span class="paid-list-tab-arrow" aria-hidden="true">‹</span>
       </button>
     </div>
@@ -1721,7 +1814,7 @@
        横に続くだけで、ページの縦スクロールは増えません。 -->
   <section class="card portfolio-card">
     <h2><span class="star">✦</span>制作事例（ポートフォリオ）</h2>
-    <p class="sec-sub">これまでに受注したプロフィールページです。<br>カードを横にスライドして気になる方をタップすると、その方のページへ飛べます。</p>
+    <p class="sec-sub">許可をいただいた方のプロフィールページを掲載します。<br>カードを横にスライドして気になる方をタップすると、その方のページへ飛べます。</p>
     <p class="portfolio-lead">制作したプロフページは<strong>ご本人の許可をいただいた場合に限り</strong>、この場所に制作事例として掲載します。<br>このページを見に来てくれた方が制作事例からその方のページを訪れ、配信を知るきっかけになる一助となれば幸いです。<br>掲載許可をいただいた方については、<strong>Xの方でも作成したことを報告させていただきます</strong>。<br><strong>許可のない場合は</strong>無断で掲載しませんのでご安心ください。</p>
     <div class="portfolio-scroll" aria-label="制作事例（横にスライドできます）">
       <a class="portfolio-item" href="#" data-sample-link="制作事例（掲載例）">
@@ -1746,24 +1839,24 @@
   </div>
 </div>
 
-<!-- リストページ（有料プラン）：プロフィールの右側に追加する専用ページ。
-     プロフィールのどこでも左にスワイプ（または有料プランのタブをタップ）で開き、右スワイプで戻ります。
+<!-- リストページ（追加ページの見本）：プロフィールの右側に追加する専用ページ。
+     プロフィールのどこでも左にスワイプ（または入口タブをタップ）で開き、右スワイプで戻ります。
      中身は歌枠リスト／ゲームリストなど自由に設定できる想定で、
      見本ではタブで切り替えて表示します。 -->
-<div class="list-page" id="listPage" role="dialog" aria-modal="true" aria-label="リストページ（有料プラン）" aria-hidden="true" inert>
+<div class="list-page" id="listPage" role="dialog" aria-modal="true" aria-label="リストページ（追加ページの見本）" aria-hidden="true" inert>
   <div class="list-page-inner">
     <div class="list-page-head">
       <button type="button" class="back-btn" id="closeListPage">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg>
         プロフィールに戻る
       </button>
-      <span class="paid-badge">有料プラン</span>
+      <span class="paid-badge">追加ページ例</span>
     </div>
+    <!-- 追加ページ例の説明文：歌枠リストのカード（枠）の外、その上に置く -->
+    <p class="paid-page-note paid-page-note--outside">
+      <span><strong>スワイプで開く追加ページは、スタンダードプランで1ページ、プレミアムプランで2ページ（左右1ページずつ）付けられます。</strong><br>ライトプランはメインページのみです。この右ページは追加ページの見本例で、納品時は歌枠リスト・ゲームリスト・ギャラリー・お知らせなど、ご要望の内容に置き換わります。</span>
+    </p>
     <section class="card">
-      <p class="paid-page-note">
-        <span class="paid-badge">有料プラン</span>
-        <span><strong>有料プランで、スワイプで開く専用ページを追加できます。</strong><br>歌枠リスト・ゲームリスト・ギャラリー・お知らせなど、内容は自由に設定可能です（基本は左右1ページずつ）。</span>
-      </p>
       <h2><span class="star">✦</span><span id="listPageTitle">歌枠リスト</span></h2>
       <p class="sec-sub" id="listPageSub">これまでの歌枠で歌った曲を検索できます。<br>「あの曲、歌ったことある？」がすぐ分かります。</p>
       <div class="list-tabs" role="group" aria-label="リストの種類（設定例）">
@@ -1784,238 +1877,27 @@
 
 <!-- 作成条件・料金表ページ：プロフィールの左側に追加する専用ページ。
      プロフィールのどこでも右にスワイプ（または入口タブをタップ）で開き、左スワイプで戻ります。
-     中身は清書版の作成条件（指定できること・ご用意いただくもの・推奨画像サイズ・
-     全体の流れ）・料金表・月額管理終了時の扱い・お支払い・依頼・相談フォームです。
+     依頼・相談フォームは作成条件の見出しより上（左ページ上部）に置き、
+     見出しトグルで開閉します（初期状態は畳んだまま。畳んでも入力内容は残ります）。
+     作成条件の中身は3タブ（依頼の前に＝指定できること・ご用意いただくもの・推奨画像サイズ／
+     全体の流れ／料金表＝料金・支払いスケジュール・月額終了時の扱い・お支払い）で切り替えます。
      振込先は公開ページには載せず、ご依頼確定後にメールでお知らせします。 -->
 <div class="conditions-page" id="conditionsPage" role="dialog" aria-modal="true" aria-label="作成条件・料金表" aria-hidden="true" inert>
   <div class="list-page-inner">
     <div class="list-page-head">
-      <span class="paid-badge">有料プラン</span>
+      <span class="paid-badge">見本・案内用</span>
       <button type="button" class="back-btn" id="closeConditionsPage">
         プロフィールに戻る
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5 16 12l-6.5 7"/></svg>
       </button>
     </div>
-    <section class="card">
-      <p class="paid-page-note">
-        <span class="paid-badge">有料プラン</span>
-        <span><strong>有料プランで、スワイプで開く専用ページを追加できます。</strong><br>歌枠リスト・ゲームリスト・ギャラリー・お知らせなど、内容は自由に設定可能です（基本は左右1ページずつ）。</span>
-      </p>
-      <h2><span class="star">✦</span>作成条件・料金表</h2>
-      <p class="conditions-lead">スマホで見やすい1カラム構成のプロフィールページを作成します。イメージに近づけるよう調整しますが、仕様上難しい部分は御相談のうえ進めます。</p>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>指定できること</h3>
-      <ul class="custom-list">
-        <li>ページ全体のデザインやイメージ</li>
-        <li>有料プランによる追加ページの有無<span class="note">歌枠リスト・ゲームリストなど、内容は自由に設定可能です。左右スワイプで開ける専用ページです。<br>（基本は左右1ページずつで有料となります）</span></li>
-        <li>立ち絵・アイコン・ロゴなどの使用箇所<span class="note">※ サンプルでは三面図を1枚ずつ並べていますが、大きい画像1枚でも問題ありません。</span></li>
-        <li>リンク先（YouTube / X / BOOTH など）の指定<span class="note">追加・並び替えもできます。</span></li>
-        <li>制作事例（ポートフォリオ）への掲載可否<span class="note"><strong>許可をいただいた場合のみ</strong>、見本ページ一枚目の配信スケジュール下にある「制作事例（ポートフォリオ）」に制作したプロフページへのリンクを掲載します。このページを見に来てくれた方が制作事例からあなたのページを訪れ、配信を知るきっかけになる一助となれば幸いです。<br>掲載許可をいただいた方については、Xの方でも作成したことを報告させていただきます。<br><strong>許可のない場合は</strong>無断で掲載しませんのでご安心ください。</span></li>
-      </ul>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>ご用意いただくもの</h3>
-      <ul class="custom-list">
-        <li>完成イメージが分かるもの<span class="note">ラフなメモや参考画像でも大丈夫です。</span></li>
-        <li>イメージカラー 3〜4色</li>
-        <li>掲載したいプロフィール情報</li>
-        <li>立ち絵・ロゴ・背景など、ページ内で使いたい画像</li>
-        <li>リンクしたいページのURL一覧</li>
-        <li>1ヶ月分のスケジュール<span class="note">毎週の定番＋例外日の形でも可能です。こちらで用意したテンプレートに記入して返送していただく形です。カレンダーで使うアイコンは、任意の絵文字で代用できます。</span></li>
-      </ul>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>推奨画像サイズ</h3>
-      <p class="conditions-note">※ 必須ではありません。容量は1枚1〜2MB以下が目安です。</p>
-      <ul class="custom-list">
-        <li>メイン画像（名前の上の正方形）：1200×1200px以上、PNG / JPG</li>
-        <li>三面図（正面・側面・背面）：横800×縦1600px程度、背景透過PNGがおすすめ</li>
-        <li>背景画像：1080×1920px、JPG / WebP</li>
-        <li>アイコン類：512×512px、PNG</li>
-      </ul>
-      <p class="conditions-note">※ 素材の権利確認については必要に応じて、ご依頼者様側でお願いいたします。渡して頂いた素材の使用により発生した問題については、コチラでは対応いたしかねます。</p>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>全体の流れ</h3>
-      <ol class="flow-list">
-        <li>ご依頼・ご相談の連絡</li>
-        <li>作成依頼の受諾<span class="note">作業は作成費用のお振込み後に開始します。</span></li>
-        <li>使用素材の送付</li>
-        <li>全体草案の作成</li>
-        <li>草案のチェック・修正指示</li>
-        <li>修正</li>
-        <li>最終チェック+修正</li>
-        <li>公開<span class="note">GitHub経由で公開します。<button type="button" class="help-btn" aria-expanded="false" aria-controls="githubHelp" aria-label="GitHub経由で公開する理由の詳細を開く">?</button><br>短縮リンクをお渡しします。<button type="button" class="help-btn" aria-expanded="false" aria-controls="shortLinkHelp" aria-label="短縮リンクについての詳細を開く">?</button><br>独自ドメインでの公開も対応可能です。<button type="button" class="help-btn" aria-expanded="false" aria-controls="domainHelp" aria-label="独自ドメインについての詳細を開く">?</button></span><div class="help-panel" id="githubHelp" hidden><p><strong>なぜGitHub経由なのか：</strong>無料のホームページ公開サービスでは、ページの上下などに広告やバナーが自動で表示されることがあります。GitHub経由で公開すると、そうした不要な広告が入らないため、デザインやキャラクターの世界観を邪魔されず、プロフィールページをそのまま綺麗に見せられます。</p><p>公開用のサーバー代が別途かからないため、余計な維持費を上乗せせずに済みます。HTTPS（鍵マーク付きの表示）にも対応しているので、ブラウザで警告が出にくく、安心して開いてもらえます。</p><p>更新履歴が残る形で管理できるため、修正内容を追いやすく、万一表示が崩れた場合も以前の状態に戻しやすくなります。</p><p>独自ドメインでの公開にも対応できるため、最初は短縮リンクで始めて、後からご自身のドメインに切り替えることも可能です。</p></div><div class="help-panel" id="shortLinkHelp" hidden><p><strong>なぜ短縮リンクなのか：</strong>GitHub経由で公開するとアドレスが長くなりがちで、サイトによってはURL欄の文字数制限や入力チェックで弾かれたり、貼り付けたときに途中で切れてリンクが開けなくなったりすることがあります。そのため、最初から短縮リンクを発行してお渡しします。</p><p>短いリンクは、XやYouTubeのプロフィール・概要欄などに貼ったときに見た目がすっきりし、改行で途切れる心配も少なくなります。</p><p>配信画面や告知画像に載せたり、口頭や手入力で伝えたりする場合も、覚えやすく打ち間違いが減ります。QRコードにする場合も、短いほどコードの模様が細かくなりにくく、読み取りやすくなります。</p><p>将来、公開先のアドレスを変更する場合も、短縮リンク側の転送先を差し替えることで、すでに告知したリンクをそのまま使い続けられる場合があります。</p></div><div class="help-panel" id="domainHelp" hidden><p>ドメインはご依頼者様ご自身のアカウント・名義で取得し、ドメイン代も直接お支払いいただく形となります（こちらで取得して代金に上乗せする形ではありません）。</p><p>ドメイン代は年1,000〜2,000円程度が目安です（取得先・ドメインの種類により異なります）。</p><p><button type="button" class="dns-link" aria-expanded="false" aria-controls="dnsSteps">DNS設定の手順</button>はこちらでご案内します。</p><div class="dns-panel" id="dnsSteps" hidden>
-          <p class="dns-panel-title">独自ドメインを使う場合のDNS設定</p>
-          <p class="dns-lead">短縮リンクで公開する場合は、この設定は不要です。独自ドメインをご希望の場合だけ、ドメインを取得したサービスの管理画面で、下記の設定をお願いします。設定が分からない場合は、画面を見ながら一緒に確認しますので、無理に進めなくて大丈夫です。</p>
-          <ol class="dns-steps">
-            <li><strong>使いたいアドレスを教えてください。</strong><br>ドメイン取得後、「example.com」「www.example.com」「profile.example.com」のように、プロフページで使いたいアドレスをご連絡ください。取得先のパスワードは送らないでください。</li>
-            <li><strong>取得先の管理画面でDNS設定を開きます。</strong><br>ドメインを取得したサービス（お名前.com、ムームードメイン、Cloudflareなど）にログインし、対象ドメインの「DNS設定」「DNSレコード設定」といったメニューを開きます。メニュー名は取得先により異なります。</li>
-            <li><strong>使うアドレスに合わせて、レコードを追加します。</strong>
-              <span class="dns-sub">A）example.com そのままで使う場合</span>
-              ホスト名「@」で、Aレコードを4件追加してください（ホスト名は、取得先により空欄やドメイン名そのものの場合もあります）。
-              <span class="dns-records">
-                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.108.153</code></span>
-                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.109.153</code></span>
-                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.110.153</code></span>
-                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.111.153</code></span>
-              </span>
-              「www.example.com」でも開けるようにしたい場合は、あわせて下記のCNAMEレコードも追加してください。
-              <span class="dns-records">
-                <span class="dns-record"><span class="dns-type">CNAME</span><span class="dns-host">ホスト名 www</span><code>こちらでお伝えするアドレス</code></span>
-              </span>
-              <span class="dns-sub">B）www や profile など、サブドメインだけで使う場合</span>
-              CNAMEレコードを1件追加してください。ホスト名は「www.example.com」なら「www」、「profile.example.com」なら「profile」です。
-              <span class="dns-records">
-                <span class="dns-record"><span class="dns-type">CNAME</span><span class="dns-host">ホスト名 www など</span><code>こちらでお伝えするアドレス</code></span>
-              </span>
-              TTL（反映時間の設定）は、そのままで大丈夫です。変更できる場合は「3600」程度が目安です。
-            </li>
-            <li><strong>保存して、反映を待ちます。</strong><br>同じホスト名に、初期設定の駐車ページ用などのA／CNAMEレコードが残っていると競合するため、その場合は置き換えてください。メール用のMXレコードなど、関係のないレコードは消さないでください。反映には数分〜最大で24時間程度かかることがあり、その間は表示が不安定な場合があります。</li>
-            <li><strong>こちらで公開側の設定を仕上げます。</strong><br>DNSの反映を確認できたら、こちらでGitHub側に独自ドメインを設定し、HTTPS（鍵マーク付きの表示）も有効にします。証明書の発行に少し時間がかかる場合がありますが、完了したらご連絡します。</li>
-          </ol>
-          <p class="dns-note"><strong>うまくいかない場合：</strong>設定画面のスクリーンショットを送っていただければ確認します。その際、パスワードや個人情報が写っている部分は隠してください。</p>
-        </div></div></li>
-      </ol>
-      <p class="conditions-note">※ 納品の目安は1ヶ月以内です。素材送付や修正のご連絡が遅れる場合、納期もその分遅れます。</p>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>料金表</h3>
-      <div class="price-range">
-        <p class="price-range-title">料金の目安（最安〜最高）</p>
-        <div class="price-range-grid">
-          <div class="price-range-item">
-            <span class="price-range-label">最安</span>
-            <div class="price-range-lines">
-              <div class="price-range-line">
-                <span class="price-range-kind">作成（初回のみ）</span>
-                <span class="price-range-amount">5,000円</span>
-              </div>
-              <div class="price-range-line">
-                <span class="price-range-kind">管理（月額）</span>
-                <span class="price-range-amount">月1回まで無料</span>
-              </div>
-            </div>
-            <span class="price-range-note">追加ページなし</span>
-          </div>
-          <div class="price-range-item">
-            <span class="price-range-label">最高</span>
-            <div class="price-range-lines">
-              <div class="price-range-line">
-                <span class="price-range-kind">作成（初回のみ）</span>
-                <span class="price-range-amount">7,000円</span>
-              </div>
-              <div class="price-range-line">
-                <span class="price-range-kind">管理（月額）</span>
-                <span class="price-range-amount">月額2,000円</span>
-              </div>
-            </div>
-            <span class="price-range-note">追加ページ2枚＋無制限プラン</span>
-          </div>
-        </div>
-        <p class="price-range-foot">※ 作成費用は初回のみ、管理費用は月額です。管理費用は公開日の翌月分から請求します（後半に公開した場合は翌月16日分から。公開後約15〜30日間は作成費用に含みます）。詳しくは下の「支払いスケジュール」をご確認ください。選ぶ組み合わせにより変わります。</p>
-      </div>
-      <div class="plan-list">
-        <article class="plan">
-          <div class="plan-head">
-            <h4>作成費用（初回のみ）</h4>
-            <span class="plan-price">5,000〜7,000円</span>
-          </div>
-          <p class="plan-lead">プロフィールページの作成</p>
-          <ul>
-            <li>プロフページ作成（追加ページなし）：5,000円</li>
-            <li>追加ページ1枚：5,000円＋1,000円=6000円</li>
-            <li>追加ページ2枚：5,000円＋2,000円=7000円</li>
-          </ul>
-          <p class="price-note">※ 追加ページ2枚の場合は特別にご注文がない限り、プロフページの左右に1ページずつ専用ページを作成します。</p>
-        </article>
-
-        <article class="plan">
-          <div class="plan-head">
-            <h4>管理費用（月額）</h4>
-            <span class="plan-price">無料〜月2,000円</span>
-          </div>
-          <p class="plan-lead">画面修正・スケジュール更新の回数で選べます</p>
-          <ul>
-            <li>月1回まで：無料（プロフ画面修正・更新＋スケジュール更新）</li>
-            <li>月5回まで：500円</li>
-            <li>月10回まで：1,000円</li>
-            <li>無制限の画面修正・更新＋ご自身でスケジュール編集（外部サービス管理費込み）：2,000円</li>
-            <li>スケジュールを自分で編集できる上位プランは、登録月からの対応開始となります</li>
-          </ul>
-        </article>
-      </div>
-      <p class="price-note">※ 月1回を超える更新が必要な場合は、回数に合わせたプランへの変更をご相談ください。</p>
-
-      <!-- 支払いスケジュール：作成費用に公開後の管理費を含み、月額はその後から発生する。
-           納品時期で2パターン（支払日は月末／15日）に分け、どちらでも作成費用に
-           含む期間は約15〜30日になる。バーは公開月・翌月・翌々月の3区画を同じ時間軸で表示。
-           後半公開は含む期間を翌月15日までとし、月額期間は毎月16日〜翌月15日。 -->
-      <div class="pay-schedule">
-        <h4 class="pay-schedule-title"><span class="star">✦</span>支払いスケジュール</h4>
-        <p class="pay-schedule-lead">作成費用には公開月の管理費が含まれています。<br>有料プランの月額は翌月から発生し、納品時期に応じて下記の2パターンのどちらかをご案内します。<br>公開日が前半か後半かで含む期間に大きな差が出ないよう、どちらも<strong>約15〜30日</strong>になるよう調整しています。<br>支払日は<strong>月末／15日</strong>の2パターンです。<br>バーの日付は、<strong>4月に公開した場合の例</strong>です。</p>
-        <div class="pay-legend" aria-hidden="true">
-          <span><i class="pay-swatch pay-swatch-included"></i>作成費用に含む期間</span>
-          <span><i class="pay-swatch pay-swatch-monthly"></i>月額期間</span>
-          <span><i class="pay-legend-mark">◆</i>支払日（次の期間分）</span>
-        </div>
-
-        <div class="pay-pattern">
-          <div class="pay-pattern-head">
-            <h5>前半に公開した場合（1〜15日）</h5>
-            <span class="plan-price">支払い：毎月末日まで</span>
-          </div>
-          <p class="pay-example">例）<strong>4月10日</strong>に公開した場合（初回支払日：<strong>4月30日まで</strong>）</p>
-          <div class="pay-bar-wrap" role="img" aria-label="前半に公開した場合の支払いスケジュールの例。4月10日に公開すると、4月10日から4月30日までは作成費用に含まれ、月額は5月1日分から発生します。5月分を4月30日までに、以降は毎月末日までに翌月分をお支払いください。">
-            <span class="pay-mark" style="left:33.333%">◆4/30まで<small>5月分</small></span>
-            <span class="pay-mark" style="left:66.666%">◆5/31まで<small>6月分</small></span>
-            <span class="pay-diamond" style="left:33.333%" aria-hidden="true">◆</span>
-            <span class="pay-diamond" style="left:66.666%" aria-hidden="true">◆</span>
-            <div class="pay-bar" aria-hidden="true">
-              <div class="pay-seg pay-seg-included" style="flex:1">作成費用に含む<small>4/10〜4/30</small></div>
-              <div class="pay-seg pay-seg-monthly" style="flex:2">月額期間<small>5/1〜</small></div>
-            </div>
-            <div class="pay-months" aria-hidden="true"><span>4月<small>公開月</small></span><span>5月<small>翌月</small></span><span>6月〜<small>翌々月</small></span></div>
-          </div>
-          <p class="pay-pattern-note">4/10〜4/30は作成費用に含み、月額は<strong>5月1日分から</strong>発生します。5月分を<strong>4月30日まで</strong>に、以降は<strong>毎月末日まで</strong>に翌月分をお支払いください。</p>
-        </div>
-
-        <div class="pay-pattern">
-          <div class="pay-pattern-head">
-            <h5>後半に公開した場合（16日〜月末）</h5>
-            <span class="plan-price">支払い：毎月15日まで</span>
-          </div>
-          <p class="pay-example">例）<strong>4月20日</strong>に公開した場合（初回支払日：<strong>5月15日まで</strong>）</p>
-          <div class="pay-bar-wrap" role="img" aria-label="後半に公開した場合の支払いスケジュールの例。4月20日に公開すると、4月20日から5月15日までは作成費用に含まれ、月額は5月16日分から発生します。以降、月額期間は毎月16日から翌月15日までで、初回分を5月15日までに、以降は毎月15日までに次の期間分をお支払いください。">
-            <span class="pay-mark" style="left:50%">◆5/15まで<small>5/16〜分</small></span>
-            <span class="pay-mark" style="left:83.333%">◆6/15まで<small>6/16〜分</small></span>
-            <span class="pay-diamond" style="left:50%" aria-hidden="true">◆</span>
-            <span class="pay-diamond" style="left:83.333%" aria-hidden="true">◆</span>
-            <div class="pay-bar" aria-hidden="true">
-              <div class="pay-seg pay-seg-included" style="flex:1.5">作成費用に含む<small>4/20〜5/15</small></div>
-              <div class="pay-seg pay-seg-monthly" style="flex:1.5">月額期間<small>5/16〜</small></div>
-            </div>
-            <div class="pay-months" aria-hidden="true"><span>4月<small>公開月</small></span><span>5月<small>翌月</small></span><span>6月〜<small>翌々月</small></span></div>
-          </div>
-          <p class="pay-pattern-note">4/20〜5/15は作成費用に含み、月額は<strong>5月16日分から</strong>発生します（以降、月額期間は<strong>毎月16日〜翌月15日</strong>です）。初回分を<strong>5月15日まで</strong>に、以降は<strong>毎月15日まで</strong>に次の期間分をお支払いください。</p>
-        </div>
-
-        <p class="pay-schedule-note">※ 無料プラン（月1回まで）の場合は、月額自体がかかりません。上記は有料プランの場合のスケジュールです。</p>
-      </div>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>月額管理を終了した場合</h3>
-      <ul class="custom-list">
-        <li>ページ自体は残りますが、こちらでの更新は行わず放置状態となります。削除をご希望の場合はご連絡ください。</li>
-        <li>サイトのコードは5,000円で買い取り可能です。ただし画像やリンク等が切れ、そのままでは運用できない場合があります。特にスケジュール更新は、外部サービスの再契約かコードの書き換えが必要になります。</li>
-        <li>買い取り後のコードを運用可能な状態に修正する作業は、サービス外のため対応いたしかねます。</li>
-      </ul>
-
-      <h3 class="conditions-overview-title"><span class="star">✦</span>お支払いについて</h3>
-      <ul class="custom-list">
-        <li>お支払いは銀行振込にてお願いいたします。<br>振込先はご依頼確定後にメールでお知らせします。</li>
-        <li>振込手数料はご依頼者様のご負担となります。</li>
-        <li>作成費用のお振込み確認後に作業を開始いたします。</li>
-        <li>月額管理費は月の前半に公開した場合は毎月末日までに、月の後半に公開した場合は毎月15日までにお振込みください。<span class="note">作成費用に公開後の管理費が含まれるため、月額の開始時期は上の「支払いスケジュール」のとおりです。<br>無料プラン（月1回まで）は月額自体がかかりません。</span></li>
-      </ul>
-    </section>
-
-    <!-- 依頼・相談フォーム：FormSubmit の AJAX エンドポイント経由で
+    <!-- 見本・案内用の説明文：作成条件のカード（枠）の外、依頼・相談フォームの上に置く -->
+    <p class="paid-page-note paid-page-note--outside">
+      <span><strong>この左ページ（作成条件・料金表）は見本・ご案内用で、納品ページには入りません。</strong><br>納品時の追加ページはスタンダードプランで1ページ、プレミアムプランで2ページ（左右1ページずつ）で、中身はご要望次第です。ライトプランはメインページのみです。</span>
+    </p>
+    <!-- 依頼・相談フォーム：作成条件の見出しより上（左ページ上部）に置き、
+         見出しトグルで開閉する（初期状態は畳んだまま。畳んでも入力内容は残る）。
+         FormSubmit の AJAX エンドポイント経由で
          専用Gmail（vtuber.profile.order@gmail.com）へ送信する。
          送信処理はページ下部のJS（inquiryForm の submit）で行い、
          件名・返信先（reply-to）もそこで設定する。
@@ -2024,7 +1906,8 @@
          それ以外（相談・その他）→ 【プロフページ相談】活動名
          （Gmail側はこの件名で 002.依頼者／001.相談類 に振り分ける） -->
     <section class="card inquiry-card" id="inquiry">
-      <h2><span class="star">✦</span>依頼・相談フォーム</h2>
+      <h2 class="inquiry-title"><button type="button" class="conditions-toggle inquiry-toggle" aria-expanded="false" aria-controls="inquiryBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">依頼・相談フォーム</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h2>
+      <div class="conditions-section-body inquiry-body" id="inquiryBody" hidden>
       <p class="sec-sub">プロフページ作成の依頼・相談はこちらから。<br>分かる範囲で問題ありません。素材が揃っていなくてもお気軽にご相談ください。</p>
 
       <!-- 制作者側の連絡先：専用Xアカウント。
@@ -2045,7 +1928,7 @@
           <strong>ご依頼前のご相談は無料です。</strong>
         </p>
         <p>料金や作れる内容の確認だけでも大丈夫です。<br>ご相談後に依頼を見送っても費用はかかりません。</p>
-        <p>正式なご依頼（受諾・お振込み）の前に作りたい雰囲気や掲載内容、素材の準備状況などを一緒に詰められると作業開始後の確認の往復が減り、<strong>草案作成から公開までの納期を早められます。</strong><br>未定の項目があっても構いませんので、決まっている範囲を先に共有いただけると作業がスムーズになり助かります。</p>
+        <p>正式なご依頼・お振込みの前に作りたい雰囲気や掲載内容、素材の準備状況などを一緒に詰められると作業開始後の確認の往復が減り、<strong>草案作成から公開までの納期を早められます。</strong><br>未定の項目があっても構いませんので、決まっている範囲を先に共有いただけると作業がスムーズになり助かります。</p>
       </div>
 
       <div class="template-box">
@@ -2056,7 +1939,8 @@
 【掲載したいプロフ情報】名前の読み方／誕生日／身長／好きなもの／配信内容／ファンマーク・タグ／挨拶文 など
 【使いたい画像】メイン画像／立ち絵・三面図／ロゴ／背景（それぞれ有無と、使いたい場所）
 【リンク先と並び順】YouTube / X / BOOTH など
-【追加ページ】なし／1枚／2枚、内容（歌枠リスト・ゲームリストなど）
+【作成プラン】ライトプラン3,000円（メインページのみ・三面図ズーム込み・初期修正期間なし）／スタンダードプラン5,000円（メイン＋追加1ページ・月間カレンダー・三面図ズーム込み・初期修正期間15日）／プレミアムプラン15,000円（メイン＋追加2ページ・月間カレンダー・三面図ズーム込み・スケジュール自分編集付き・初期修正期間30日）
+【追加ページの内容】歌枠リスト・ゲームリストなど、ご要望次第（ライトプランは追加ページなし）
 【配信スケジュール】定番の曜日・時間／例外日／使うアイコン（絵文字でも可）
 【公開希望時期】
 【ポートフォリオ掲載】許可する（制作事例に掲載してOK）／許可しない／相談したい
@@ -2096,27 +1980,15 @@
         </div>
 
         <div class="field">
-          <label for="fPages">希望する追加ページ</label>
+          <label for="fPages">希望する作成プラン（初月：作成費用のみ）</label>
           <select id="fPages" name="additional_pages">
             <option value="">選択してください</option>
-            <option>なし（プロフページのみ）5,000円</option>
-            <option>追加ページ1枚　5,000円＋1,000円=6000円</option>
-            <option>追加ページ2枚　5,000円＋2,000円=7000円</option>
+            <option>ライトプラン　3,000円（メインページのみ・三面図ズーム込み・初期修正期間なし）</option>
+            <option>スタンダードプラン　5,000円（メイン＋追加1ページ・月間カレンダー・三面図ズーム込み・初期修正期間15日）</option>
+            <option>プレミアムプラン　15,000円（メイン＋追加2ページ・月間カレンダー・三面図ズーム込み・スケジュール自分編集付き・初期修正期間30日）</option>
             <option>未定・相談したい</option>
           </select>
-          <p class="field-hint">歌枠リスト・ゲームリストなど、スワイプで開く専用ページです。</p>
-        </div>
-
-        <div class="field">
-          <label for="fUpdate">更新プランの希望</label>
-          <select id="fUpdate" name="update_plan">
-            <option value="">選択してください</option>
-            <option>月1回まで無料（画面修正・スケジュール更新）</option>
-            <option>月5回まで　500円</option>
-            <option>月10回まで　1,000円</option>
-            <option>無制限＋自分でスケジュール編集　2,000円</option>
-            <option>未定・相談したい</option>
-          </select>
+          <p class="field-hint">追加ページは歌枠リスト・ゲームリスト・ギャラリー・お知らせなど、スワイプで開く専用ページで、中身はご要望次第です（この見本の左ページ＝料金表は納品ページには入りません）。三面図ズームは全プラン共通、月間カレンダーはスタンダードプラン以上、スケジュール自分編集はプレミアムプランのみです。制作中の修正は全プラン最低2回で、翌月以降は全プラン共通で月額500円（公開＋修正2回込み、3ヶ月分まとめ払い。支払期間は1〜15日公開で20日〜月末、16日〜月末公開で翌月5〜15日、支払い確認メールは支払期間の初日（20日／5日））です。</p>
         </div>
 
         <div class="field">
@@ -2160,7 +2032,7 @@
             <option>許可しない</option>
             <option>相談したい</option>
           </select>
-          <p class="field-hint">制作したプロフページを制作物としてポートフォリオに掲載してもよいか教えてください。<br>掲載場所は、この見本ページ一枚目（中央）の配信スケジュール下にある「制作事例（ポートフォリオ）」です。<br>そこからあなたのプロフページへ飛べる形になります。このページを見に来てくれた方が制作事例からあなたのページを訪れ、配信を知るきっかけになる一助となれば幸いです。<br><strong>許可のない場合（未選択の場合を含みます）は</strong>無断で掲載しませんのでご安心ください。</p>
+          <p class="field-hint">制作したプロフページをポートフォリオ（制作事例）に掲載してもよいか教えてください。<br>掲載場所は、この見本ページ一枚目（中央）の配信スケジュール下にある「制作事例（ポートフォリオ）」です。<br>そこからあなたのプロフページへ飛べる形になります。このページを見に来てくれた方が制作事例からあなたのページを訪れ、配信を知るきっかけになる一助となれば幸いです。<br><strong>許可のない場合（未選択の場合を含みます）は</strong>無断で掲載しませんのでご安心ください。</p>
         </div>
 
         <div class="field">
@@ -2177,6 +2049,279 @@
         <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       </form>
       <p class="list-page-hint">← 左にスワイプでも戻れます</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="star">✦</span>作成条件・料金表</h2>
+      <p class="conditions-lead">スマホで見やすい1カラム構成のプロフィールページを作成します。イメージに近づけるよう調整しますが、仕様上難しい部分はご相談のうえ進めます。<br>見本のメインページにある三面図ズームは全プラン共通、月間カレンダーはスタンダードプラン以上、スケジュール自分編集はプレミアムプランの内容です。</p>
+
+      <div class="conditions-sticky">
+        <div class="conditions-tabs" role="tablist" aria-label="作成条件・料金表の表示切り替え">
+          <button type="button" class="conditions-view-tab is-active" id="conditionsTabBefore" role="tab" aria-selected="true" aria-controls="conditionsPanelBefore" data-conditions-tab="before">依頼の前に</button>
+          <button type="button" class="conditions-view-tab" id="conditionsTabFlow" role="tab" aria-selected="false" aria-controls="conditionsPanelFlow" data-conditions-tab="flow" tabindex="-1">全体の流れ</button>
+          <button type="button" class="conditions-view-tab" id="conditionsTabPrice" role="tab" aria-selected="false" aria-controls="conditionsPanelPrice" data-conditions-tab="price" tabindex="-1">料金表</button>
+        </div>
+      </div>
+
+      <div class="conditions-panel" id="conditionsPanelBefore" role="tabpanel" aria-labelledby="conditionsTabBefore" tabindex="0">
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="beforeCustomizable"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="beforeCustomizableBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">指定できること</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="beforeCustomizableBody" hidden>
+      <ul class="custom-list">
+        <li>ページ全体のデザインやイメージ</li>
+        <li>プランによる追加ページの有無<span class="note">スタンダードプランは追加1ページ（左右どちらか一方）、プレミアムプランは追加2ページ（左右1ページずつ）です。ライトプランはメインページのみです。歌枠リスト・ゲームリスト・ギャラリー・お知らせなど、追加ページの内容はご要望次第で自由に設定可能です。なお、この見本の左ページ（作成条件・料金表）は納品ページには入らず、右ページ（リスト）は追加ページの例です。</span></li>
+        <li>スケジュールの表示・編集方法<span class="note">週間スケジュールと三面図ズームは全プランに含まれます。月間カレンダーはスタンダードプラン以上、スケジュール自分編集の仕組みはプレミアムプランのみです（ライトプランには月間カレンダー・自分編集は含まれません）。</span></li>
+        <li>立ち絵・アイコン・ロゴなどの使用箇所<span class="note">※ サンプルでは三面図を1枚ずつ並べていますが、大きい画像1枚でも問題ありません。</span></li>
+        <li>リンク先（YouTube / X / BOOTH など）の指定<span class="note">追加・並び替えもできます。</span></li>
+        <li>制作事例（ポートフォリオ）への掲載可否<span class="note"><strong>許可をいただいた場合のみ</strong>、見本ページ一枚目の配信スケジュール下にある「制作事例（ポートフォリオ）」に制作したプロフページへのリンクを掲載します。このページを見に来てくれた方が制作事例からあなたのページを訪れ、配信を知るきっかけになる一助となれば幸いです。<br>掲載許可をいただいた方については、Xの方でも作成したことを報告させていただきます。<br><strong>許可のない場合は</strong>無断で掲載しませんのでご安心ください。</span></li>
+      </ul>
+
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="beforePrepare"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="beforePrepareBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">ご用意いただくもの</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="beforePrepareBody" hidden>
+      <ul class="custom-list">
+        <li>完成イメージが分かるもの<span class="note">ラフなメモや参考画像でも大丈夫です。</span></li>
+        <li>イメージカラー 3〜4色</li>
+        <li>掲載したいプロフィール情報</li>
+        <li>立ち絵・ロゴ・背景など、ページ内で使いたい画像</li>
+        <li>リンクしたいページのURL一覧</li>
+        <li>ベースのスケジュール（1ヶ月分が目安）<span class="note">作成時に、毎週の定番＋例外日の形でベースの予定をお知らせください。こちらで用意したテンプレートに記入して返送していただく形です。カレンダーで使うアイコンは、任意の絵文字で代用できます。公開後の週間スケジュールは、全プラン共通で、その週の予定を1回お知らせいただく分は無料で、月額に含まれる修正2回には数えません（例：金曜に翌週分をお知らせいただく、その1回目は無料です）。突発的な変更や、お知らせいただいた予定への変更は修正扱いとなり、プレミアムプランでご自身が自分編集した分を除き、月額に含まれる修正2回（デザイン修正との内訳は自由）または超過分500円／回（都度請求）で対応します。</span></li>
+      </ul>
+
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="beforeImageSize"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="beforeImageSizeBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">推奨画像サイズ</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="beforeImageSizeBody" hidden>
+      <p class="conditions-note">※ 必須ではありません。容量は1枚1〜2MB以下が目安です。</p>
+      <ul class="custom-list">
+        <li>メイン画像（名前の上の正方形）：1200×1200px以上、PNG / JPG</li>
+        <li>三面図（正面・側面・背面）：横800×縦1600px程度、背景透過PNGがおすすめ</li>
+        <li>背景画像：1080×1920px、JPG / WebP</li>
+        <li>アイコン類：512×512px、PNG</li>
+      </ul>
+      <p class="conditions-note">※ 素材の権利確認はご依頼者様側でお願いいたします。お渡しいただいた素材の使用により発生した問題については、こちらでは対応いたしかねます。</p>
+      </div>
+      </div>
+      </div>
+
+      <div class="conditions-panel" id="conditionsPanelFlow" role="tabpanel" aria-labelledby="conditionsTabFlow" tabindex="0" hidden>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="flowOverview"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="flowOverviewBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">全体の流れ</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="flowOverviewBody" hidden>
+      <ol class="flow-list">
+        <li>ご依頼・ご相談の連絡</li>
+        <li>作成依頼の受諾<span class="note">作業は作成費用のお振込み後に開始します。</span></li>
+        <li>使用素材の送付</li>
+        <li>全体草案の作成</li>
+        <li>草案のチェック・修正指示（制作中の修正1回目：方向性の確認）</li>
+        <li>修正</li>
+        <li>最終チェック＋修正（制作中の修正2回目：チェック後の修正で公開）<span class="note">制作中の修正は全プラン最低2回です。公開後に見つかった漏れは、初期修正期間（スタンダードプラン公開後15日／プレミアムプラン公開後30日、回数は決めていません）で対応し、この期間中の修正は翌月以降の月額に含まれる修正2回には数えません。ライトプランには初期修正期間がないため、公開後の修正は、週間スケジュールのその週分1回目の無料更新を除き、月額に含まれる修正2回（デザイン修正・スケジュール変更の内訳は自由）または超過分500円／回（都度請求）で対応します。</span></li>
+        <li>公開<span class="note">GitHub経由で公開します。<button type="button" class="help-btn" aria-expanded="false" aria-controls="githubHelp" aria-label="GitHub経由で公開する理由の詳細を開く">?</button><br>短縮リンクをお渡しします。<button type="button" class="help-btn" aria-expanded="false" aria-controls="shortLinkHelp" aria-label="短縮リンクについての詳細を開く">?</button><br>独自ドメインでの公開も対応可能です。<button type="button" class="help-btn" aria-expanded="false" aria-controls="domainHelp" aria-label="独自ドメインについての詳細を開く">?</button></span><div class="help-panel" id="githubHelp" hidden><p><strong>なぜGitHub経由なのか：</strong>無料のホームページ公開サービスでは、ページの上下などに広告やバナーが自動で表示されることがあります。GitHub経由で公開すると、そうした不要な広告が入らないため、デザインやキャラクターの世界観を邪魔されず、プロフィールページをそのまま綺麗に見せられます。</p><p>公開用のサーバー代が別途かからないため、月額500円（公開＋修正2回込み）とは別にサーバー代を上乗せすることはありません。HTTPS（鍵マーク付きの表示）にも対応しているので、ブラウザで警告が出にくく、安心して開いてもらえます。</p><p>更新履歴が残る形で管理できるため、修正内容を追いやすく、万一表示が崩れた場合も以前の状態に戻しやすくなります。</p><p>独自ドメインでの公開にも対応できるため、最初は短縮リンクで始めて、後からご自身のドメインに切り替えることも可能です。</p></div><div class="help-panel" id="shortLinkHelp" hidden><p><strong>なぜ短縮リンクなのか：</strong>GitHub経由で公開するとアドレスが長くなりがちで、サイトによってはURL欄の文字数制限や入力チェックで弾かれたり、貼り付けたときに途中で切れてリンクが開けなくなったりすることがあります。そのため、最初から短縮リンクを発行してお渡しします。</p><p>短いリンクは、XやYouTubeのプロフィール・概要欄などに貼ったときに見た目がすっきりし、改行で途切れる心配も少なくなります。</p><p>配信画面や告知画像に載せたり、口頭や手入力で伝えたりする場合も、覚えやすく打ち間違いが減ります。QRコードにする場合も、短いほどコードの模様が細かくなりにくく、読み取りやすくなります。</p><p>将来、公開先のアドレスを変更する場合も、短縮リンク側の転送先を差し替えることで、すでに告知したリンクをそのまま使い続けられる場合があります。</p></div><div class="help-panel" id="domainHelp" hidden><p>ドメインはご依頼者様ご自身のアカウント・名義で取得し、ドメイン代も直接お支払いいただく形となります（こちらで取得して代金に上乗せする形ではありません）。</p><p>ドメイン代は年1,000〜2,000円程度が目安です（取得先・ドメインの種類により異なります）。</p><p><button type="button" class="dns-link" aria-expanded="false" aria-controls="dnsSteps">DNS設定の手順</button>はこちらでご案内します。</p><div class="dns-panel" id="dnsSteps" hidden>
+          <p class="dns-panel-title">独自ドメインを使う場合のDNS設定</p>
+          <p class="dns-lead">短縮リンクで公開する場合は、この設定は不要です。独自ドメインをご希望の場合だけ、ドメインを取得したサービスの管理画面で、下記の設定をお願いします。設定が分からない場合は、画面を見ながら一緒に確認しますので、無理に進めなくて大丈夫です。</p>
+          <ol class="dns-steps">
+            <li><strong>使いたいアドレスを教えてください。</strong><br>ドメイン取得後、「example.com」「www.example.com」「profile.example.com」のように、プロフページで使いたいアドレスをご連絡ください。取得先のパスワードは送らないでください。</li>
+            <li><strong>取得先の管理画面でDNS設定を開きます。</strong><br>ドメインを取得したサービス（お名前.com、ムームードメイン、Cloudflareなど）にログインし、対象ドメインの「DNS設定」「DNSレコード設定」といったメニューを開きます。メニュー名は取得先により異なります。</li>
+            <li><strong>使うアドレスに合わせて、レコードを追加します。</strong>
+              <span class="dns-sub">A）example.com そのままで使う場合</span>
+              ホスト名「@」で、Aレコードを4件追加してください（ホスト名は、取得先により空欄やドメイン名そのものの場合もあります）。
+              <span class="dns-records">
+                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.108.153</code></span>
+                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.109.153</code></span>
+                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.110.153</code></span>
+                <span class="dns-record"><span class="dns-type">A</span><span class="dns-host">ホスト名 @</span><code>185.199.111.153</code></span>
+              </span>
+              「www.example.com」でも開けるようにしたい場合は、あわせて下記のCNAMEレコードも追加してください。
+              <span class="dns-records">
+                <span class="dns-record"><span class="dns-type">CNAME</span><span class="dns-host">ホスト名 www</span><code>こちらでお伝えするアドレス</code></span>
+              </span>
+              <span class="dns-sub">B）www や profile など、サブドメインだけで使う場合</span>
+              CNAMEレコードを1件追加してください。ホスト名は「www.example.com」なら「www」、「profile.example.com」なら「profile」です。
+              <span class="dns-records">
+                <span class="dns-record"><span class="dns-type">CNAME</span><span class="dns-host">ホスト名 www など</span><code>こちらでお伝えするアドレス</code></span>
+              </span>
+              TTL（反映時間の設定）は、そのままで大丈夫です。変更できる場合は「3600」程度が目安です。
+            </li>
+            <li><strong>保存して、反映を待ちます。</strong><br>同じホスト名に、初期設定の駐車ページ用などのA／CNAMEレコードが残っていると競合するため、その場合は置き換えてください。メール用のMXレコードなど、関係のないレコードは消さないでください。反映には数分〜最大で24時間程度かかることがあり、その間は表示が不安定な場合があります。</li>
+            <li><strong>こちらで公開側の設定を仕上げます。</strong><br>DNSの反映を確認できたら、こちらでGitHub側に独自ドメインを設定し、HTTPS（鍵マーク付きの表示）も有効にします。証明書の発行に少し時間がかかる場合がありますが、完了したらご連絡します。</li>
+          </ol>
+          <p class="dns-note"><strong>うまくいかない場合：</strong>設定画面のスクリーンショットを送っていただければ確認します。その際、パスワードや個人情報が写っている部分は隠してください。</p>
+        </div></div></li>
+      </ol>
+      <p class="conditions-note">※ 納品の目安は1ヶ月以内です。素材送付や修正のご連絡が遅れる場合、納期もその分遅れます。</p>
+      </div>
+      </div>
+      </div>
+
+      <div class="conditions-panel" id="conditionsPanelPrice" role="tabpanel" aria-labelledby="conditionsTabPrice" tabindex="0" hidden>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="priceRange"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="priceRangeBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">料金の目安（最安〜最高）</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="priceRangeBody" hidden>
+      <div class="price-range">
+        <div class="price-range-grid">
+          <div class="price-range-item">
+            <span class="price-range-label">最安</span>
+            <div class="price-range-lines">
+              <div class="price-range-line">
+                <span class="price-range-kind">初月（作成費用のみ）</span>
+                <span class="price-range-amount">3,000円</span>
+              </div>
+              <div class="price-range-line">
+                <span class="price-range-kind">翌月以降（月額）</span>
+                <span class="price-range-amount">月500円</span>
+              </div>
+            </div>
+            <span class="price-range-note">ライトプラン<br>（翌月以降：公開＋修正2回込み）</span>
+          </div>
+          <div class="price-range-item">
+            <span class="price-range-label">最高</span>
+            <div class="price-range-lines">
+              <div class="price-range-line">
+                <span class="price-range-kind">初月（作成費用のみ）</span>
+                <span class="price-range-amount">15,000円</span>
+              </div>
+              <div class="price-range-line">
+                <span class="price-range-kind">翌月以降（月額）</span>
+                <span class="price-range-amount">月500円</span>
+              </div>
+            </div>
+            <span class="price-range-note">プレミアムプラン<br>（翌月以降：公開＋修正2回込み）</span>
+          </div>
+        </div>
+        <p class="price-range-foot">※ 初月は作成費用のみ（初期修正期間込み、ライトプランは初期修正期間なし）で、翌月以降は全プラン共通で月額500円（公開＋修正2回込み、デザイン修正・スケジュール変更の内訳は自由）を3ヶ月分まとめてお支払いいただきます。初期修正期間はスタンダードプラン公開後15日／プレミアムプラン公開後30日で、回数は決めていません。修正2回を超えた分（超過分500円／回）は都度請求で、未使用分の繰り越しはありません。修正は前払いが確認できている間だけ受け付けます。なお、週間スケジュールはその週の予定を1回お知らせいただく分が無料で修正回数に数えず、突発的な変更やお知らせいただいた予定への変更は修正扱いです。ご希望の場合の独自ドメイン代も別途です。月額の支払期間は、1〜15日公開の場合は20日〜月末、16日〜月末公開の場合は翌月5〜15日で、初日（20日／5日）に支払い確認メールをお送りします。詳しくは下の「支払いスケジュール」をご確認ください。</p>
+      </div>
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="priceFirstMonth"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="priceFirstMonthBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">初月：作成費用（初期修正期間込み／ライトはなし）</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="priceFirstMonthBody" hidden>
+        <article class="plan">
+          <div class="plan-head">
+            <span class="plan-price">3,000〜15,000円</span>
+          </div>
+          <p class="plan-lead">初月は作成費用のみです。プランは3つから選べます</p>
+          <ul>
+            <li>ライトプラン：3,000円<br>メインページのみ（週間スケジュール・三面図ズーム込み。月間カレンダー・スケジュール自分編集は含まれません。初期修正期間なし）</li>
+            <li>スタンダードプラン：5,000円<br>メイン＋追加1ページ（中身はご要望次第）、月間カレンダー・三面図ズーム込み（初期修正期間：公開後15日）</li>
+            <li>プレミアムプラン：15,000円<br>メイン＋追加2ページ（中身はご要望次第）、月間カレンダー・三面図ズーム込み、スケジュール自分編集の仕組み付き（初期修正期間：公開後30日）</li>
+            <li>制作中の修正は全プラン最低2回（1回目：草案で方向性の確認、2回目：チェック後の修正で公開）。漏れは初期修正期間で対応します（ライトプランは初期修正期間がないため、公開後の修正は週間スケジュールのその週分1回目の無料更新を除き、月額の修正回数または超過分（都度請求）で対応します）。</li>
+            <li>初期修正期間の修正回数は決めていません（ライトプランには初期修正期間がありません）</li>
+          </ul>
+          <p class="price-note">※ 追加ページは、スタンダードプランの1ページは左右どちらか一方に、プレミアムプランの2ページはご指定がない限りプロフページの左右に1ページずつ作成します。この見本の左ページ（作成条件・料金表）は納品ページには入りません。</p>
+        </article>
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="priceMonthly"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="priceMonthlyBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">翌月以降：月額500円</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="priceMonthlyBody" hidden>
+        <article class="plan">
+          <div class="plan-head">
+            <span class="plan-price">月500円</span>
+          </div>
+          <p class="plan-lead">ライト／スタンダード／プレミアムの全プラン共通で、公開＋修正2回込みで月額500円です。3ヶ月分1,500円をまとめてのお支払いです。支払期間は、1〜15日公開の場合は20日〜月末、16日〜月末公開の場合は翌月5〜15日に固定し、初日（20日／5日）に支払い確認メールをお送りします。</p>
+          <ul>
+            <li>月額500円（3ヶ月分1,500円）<br>プロフページの公開と、修正2回分が含まれます</li>
+            <li>修正の内訳は自由です<br>デザイン修正2回でも、スケジュール変更2回でも、各1回でも大丈夫です</li>
+            <li>週間スケジュールは、その週の予定を1回お知らせいただく分は無料です<br>例：金曜に翌週分をお知らせいただく、その1回目は無料で、修正2回には数えません。突発的な変更や、お知らせいただいた予定への変更は修正扱いです</li>
+            <li>回数を超えた追加の修正・変更：超過分500円／回（都度請求）</li>
+            <li>月額の修正2回の未使用分は、翌月へ繰り越しません</li>
+            <li>修正は、前払いが確認できている間だけ受け付けます</li>
+            <li>プレミアムプランのスケジュール自分編集でご自身が変更した分は、修正回数に数えません<br>デザイン修正など、こちらで対応する分が修正回数の対象です</li>
+          </ul>
+        </article>
+      <p class="price-note">※ 回数が足りない月は、超過分500円／回（都度請求）で対応できます。未使用分の繰り越しはありません。</p>
+
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="priceSchedule"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="priceScheduleBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">支払いスケジュール</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="priceScheduleBody" hidden>
+      <!-- 支払いスケジュール：初月は作成費用のみ（初期修正期間込み。ライトなし／
+           スタンダード 公開後15日／プレミアム 公開後30日、回数は決めない）で、翌月以降に
+           月額500円（公開＋修正2回込み）が発生する。
+           公開日で2パターンに分ける（1〜15日公開：支払期間は20日〜月末、
+           支払い確認メールは20日／16日〜月末公開：支払期間は翌月5〜15日、
+           支払い確認メールは5日）。バーは公開月・翌月・翌々月の3区画を同じ
+           時間軸で表示し、支払い時期の例を示す。
+           後半公開は初月分を翌月15日までとし、翌月以降の期間は毎月16日〜翌月15日。 -->
+      <div class="pay-schedule">
+        <p class="pay-schedule-lead">作成費用は作業開始前にお支払いいただきます。下の例は、翌月以降の月額の支払い時期を示したものです。<br>初月は<strong>作成費用のみ</strong>（初期修正期間込み、ライトプランは初期修正期間なし）です。初期修正期間は<strong>スタンダードプラン公開後15日／プレミアムプラン公開後30日</strong>で、回数は決めていません。初期修正期間が翌月以降の月額期間と重なる場合も、その期間中の修正は月額に含まれる修正2回には数えません。<br>翌月以降は月額500円（公開＋修正2回込み、デザイン修正・スケジュール変更の内訳は自由）が発生し、公開日に応じて下記の2パターンのどちらかをご案内します。<br>お振込みの手数料負担を抑えるため、翌月以降の費用は<strong>3ヶ月分まとめて</strong>のお支払いです。支払期間は公開日によって<strong>20日〜月末／翌月5〜15日</strong>の2パターンに固定し、3ヶ月ごとになります。支払期間の初日（<strong>20日／5日</strong>）に、支払い確認メールをお送りします。<br>バーの日付は、<strong>4月に公開した場合の支払い時期の例</strong>です。</p>
+        <div class="pay-legend" aria-hidden="true">
+          <span><i class="pay-swatch pay-swatch-included"></i>初月（作成費用のみ）</span>
+          <span><i class="pay-swatch pay-swatch-monthly"></i>翌月以降（月額500円）</span>
+          <span><i class="pay-legend-mark">◆</i>支払期間（次の期間分）</span>
+        </div>
+
+        <div class="pay-pattern">
+          <div class="pay-pattern-head">
+            <h5>前半に公開した場合（1〜15日）</h5>
+            <span class="plan-price">支払い：3ヶ月分を20日〜月末の間に（確認メール：20日）</span>
+          </div>
+          <p class="pay-example">例）<strong>4月10日</strong>に公開した場合（初回支払期間：<strong>4月20日〜4月30日</strong>／5〜7月分、支払い確認メール：<strong>4月20日</strong>）</p>
+          <div class="pay-bar-wrap" role="img" aria-label="前半に公開した場合の支払いスケジュールの例。4月10日に公開すると、4月分は作成費用のみで、翌月以降の月額500円（公開＋修正2回込み）は5月1日分から発生します。5月から7月までの3ヶ月分を4月20日から4月30日の間にお支払いください。支払い確認メールは4月20日にお送りします。以降も3ヶ月ごとに、期間開始前の月の20日から月末の間に次の3ヶ月分をお支払いください（支払い確認メールは20日）。">
+            <span class="pay-mark" style="left:33.333%">◆4/20〜4/30<small>5〜7月分</small></span>
+            <span class="pay-diamond" style="left:33.333%" aria-hidden="true">◆</span>
+            <div class="pay-bar" aria-hidden="true">
+              <div class="pay-seg pay-seg-included" style="flex:1">作成費用のみ<small>4/10〜4/30</small></div>
+              <div class="pay-seg pay-seg-monthly" style="flex:2">翌月以降<small>5/1〜</small></div>
+            </div>
+            <div class="pay-months" aria-hidden="true"><span>4月<small>公開月</small></span><span>5月<small>翌月</small></span><span>6月〜<small>翌々月</small></span></div>
+          </div>
+          <p class="pay-pattern-note">4/10〜4/30は初月分として作成費用のみで、月額500円（公開＋修正2回込み）は<strong>5月1日分から</strong>発生します。5〜7月分（3ヶ月分）を<strong>4月20日〜4月30日の間</strong>にお支払いください（支払い確認メールは<strong>4月20日</strong>にお送りします）。以降も3ヶ月ごとに、<strong>期間開始前の月の20日〜月末の間</strong>に次の3ヶ月分をお支払いください（支払い確認メールは20日）。</p>
+        </div>
+
+        <div class="pay-pattern">
+          <div class="pay-pattern-head">
+            <h5>後半に公開した場合（16日〜月末）</h5>
+            <span class="plan-price">支払い：3ヶ月分を翌月5〜15日の間に（確認メール：5日）</span>
+          </div>
+          <p class="pay-example">例）<strong>4月20日</strong>に公開した場合（初回支払期間：<strong>5月5日〜5月15日</strong>／5/16〜8/15分、支払い確認メール：<strong>5月5日</strong>）</p>
+          <div class="pay-bar-wrap" role="img" aria-label="後半に公開した場合の支払いスケジュールの例。4月20日に公開すると、5月15日までは初月分として作成費用のみで、翌月以降の月額500円（公開＋修正2回込み）は5月16日分から発生します。5月16日から8月15日までの3ヶ月分を5月5日から5月15日の間にお支払いください。支払い確認メールは5月5日にお送りします。以降も3ヶ月ごとに、期間開始日（16日）の属する月の5日から15日の間に次の3ヶ月分をお支払いください（支払い確認メールは5日）。">
+            <span class="pay-mark" style="left:50%">◆5/5〜5/15<small>3ヶ月分</small></span>
+            <span class="pay-diamond" style="left:50%" aria-hidden="true">◆</span>
+            <div class="pay-bar" aria-hidden="true">
+              <div class="pay-seg pay-seg-included" style="flex:1.5">作成費用のみ<small>4/20〜5/15</small></div>
+              <div class="pay-seg pay-seg-monthly" style="flex:1.5">翌月以降<small>5/16〜</small></div>
+            </div>
+            <div class="pay-months" aria-hidden="true"><span>4月<small>公開月</small></span><span>5月<small>翌月</small></span><span>6月〜<small>翌々月</small></span></div>
+          </div>
+          <p class="pay-pattern-note">4/20〜5/15は初月分として作成費用のみで、月額500円（公開＋修正2回込み）は<strong>5月16日分から</strong>発生します。5/16〜8/15分（3ヶ月分）を<strong>5月5日〜5月15日の間</strong>にお支払いください（支払い確認メールは<strong>5月5日</strong>にお送りします）。以降も3ヶ月ごとに、<strong>期間開始日（16日）の属する月の5日〜15日の間</strong>に次の3ヶ月分をお支払いください（支払い確認メールは5日）。</p>
+        </div>
+
+        <p class="pay-schedule-note">※ 翌月以降の月額500円は、3ヶ月分1,500円をまとめてのお支払いです。支払期間は、1〜15日に公開した場合は20日〜月末、16日〜月末に公開した場合は翌月5〜15日で、支払期間の初日（20日／5日）に支払い確認メールをお送りします。修正は前払いが確認できている間だけ受け付け、修正2回を超えた分は超過分500円／回を都度請求いたします。未使用分の繰り越しはありません。</p>
+      </div>
+
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="priceEnd"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="priceEndBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">月額（公開＋修正）を終了した場合</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="priceEndBody" hidden>
+      <ul class="custom-list">
+        <li>月額500円にはページの公開が含まれるため、月額を終了した場合はページを非公開とし、こちらでの更新も行いません。削除をご希望の場合はご連絡ください。お支払いが確認できない場合も、未払いと確認できれば非公開といたしますが、終了なのか未払いなのか判断できない間は、すぐには非公開・削除せず、確認できるまでお待ちします。未払いが3ヶ月続いた場合は、事前にご連絡のうえページを削除いたします（下記「お支払いについて」もご確認ください）。</li>
+        <li>サイトのコードは5,000円で買い取り可能です。ただし画像やリンク等が切れ、そのままでは運用できない場合があります。特にプレミアムプランのスケジュール自分編集など外部サービスを使う部分は、外部サービスの再契約かコードの書き換えが必要になります。</li>
+        <li>買い取り後のコードを運用可能な状態に修正する作業は、サービス外のため対応いたしかねます。</li>
+      </ul>
+
+      </div>
+      </div>
+      <div class="conditions-section">
+      <h3 class="conditions-overview-title" id="pricePayment"><button type="button" class="conditions-toggle" aria-expanded="false" aria-controls="pricePaymentBody"><span class="star" aria-hidden="true">✦</span><span class="conditions-toggle-label">お支払いについて</span><span class="conditions-toggle-state"><span class="toggle-state-text">開く</span><span class="toggle-chevron" aria-hidden="true">▾</span></span></button></h3>
+      <div class="conditions-section-body" id="pricePaymentBody" hidden>
+      <ul class="custom-list">
+        <li>お支払いは銀行振込にてお願いいたします。<br>振込先はご依頼確定後にメールでお知らせします。</li>
+        <li>振込手数料はご依頼者様のご負担となります。</li>
+        <li>作成費用のお振込み確認後に作業を開始いたします。</li>
+        <li>翌月以降の月額500円（公開＋修正2回込み）は3ヶ月分1,500円をまとめて、1〜15日に公開した場合は20日〜月末の間に、16日〜月末に公開した場合は翌月5〜15日の間にお振込みください。支払期間の初日（前者は20日、後者は5日）に、支払い確認メールをお送りします。以降の3ヶ月ごとのお支払いも、同じ支払期間・同じ確認メールの日程です。<span class="note">初月は作成費用のみ（初期修正期間込み、ライトプランは初期修正期間なし。スタンダードプラン公開後15日／プレミアムプラン公開後30日）で、翌月以降の費用の開始時期は上の「支払いスケジュール」のとおりです。</span></li>
+        <li>月額に含まれる修正2回を超えた分は、超過分500円／回を都度請求いたします。未使用分の繰り越しはなく、修正は前払いが確認できている間だけ受け付けます。週間スケジュールはその週の予定を1回お知らせいただく分が無料で修正回数に数えず（例：金曜に翌週分をお知らせいただく、その1回目）、突発的な変更やお知らせいただいた予定への変更は修正扱いです。プレミアムプランのスケジュール自分編集でご自身が変更した分は、修正回数に数えません。</li>
+        <li>恐れ入りますが、月額の終了・未払いの場合はページを非公開といたします。ただし、終了なのか未払いなのか判断できない間は、すぐには非公開・削除せず、確認できるまでお待ちします。未払いが3ヶ月続いた場合は、事前にご連絡のうえページを削除いたします。</li>
+      </ul>
+      </div>
+      </div>
+      </div>
     </section>
   </div>
 </div>
@@ -2205,7 +2350,7 @@
 
 <script>
   /* ============================================================
-     差し替えポイント⑦：リストページのデータ（有料プラン）
+     差し替えポイント⑦：リストページのデータ（追加ページの見本）
      ページの中身は自由に設定できる想定です。見本では
      歌枠リスト（SONGS）とゲームリスト（GAMES）をタブで切り替えます。
      実際の制作では、ご希望のリストのデータだけを入れればOKです。
@@ -2289,7 +2434,7 @@
 
   /* ============================================================
      左右の追加ページの開閉
-     右ページ（リストページ・有料プラン）：プロフィールのどこでも
+     右ページ（リストページ・追加ページの見本）：プロフィールのどこでも
        左にスワイプすると右側から開き、ページを右にスワイプすると戻ります。
      左ページ（作成条件ページ）：プロフィールのどこでも
        右にスワイプすると左側から開き、ページを左にスワイプすると戻ります。
@@ -2444,7 +2589,7 @@
 
   /* プロフィール全体のスワイプで左右の追加ページを開く
      （入口タブの上だけでなく、ページのどこからでもOK）。
-       左スワイプ → 右側のリストページ（有料プラン）
+       左スワイプ → 右側のリストページ（追加ページの見本）
        右スワイプ → 左側の作成条件ページ
      指の動きに合わせて開くページが横から追従し、途中で逆向きに
      戻すと反対側のページに切り替わります。離した位置がしきい値を
@@ -3074,8 +3219,7 @@
     ["fName", "お名前・活動名"],
     ["fEmail", "返信先メールアドレス"],
     ["fType", "ご相談の種類"],
-    ["fPages", "希望する追加ページ"],
-    ["fUpdate", "更新プランの希望"],
+    ["fPages", "希望する作成プラン（初月：作成費用のみ）"],
     ["fColors", "イメージカラー"],
     ["fLinks", "リンク先URL"],
     ["fMaterials", "素材の準備状況"],
@@ -3238,6 +3382,64 @@
       submitBtn.textContent = "送信する";
     });
   });
+  /* 左ページの3タブ（依頼の前に／全体の流れ／料金表）と見出しトグル。
+     依頼・相談フォーム（作成条件の見出しより上）も同じ
+     .conditions-toggle で開閉する（初期状態は畳んだまま）。
+     目次は置かず、各タブ内の内容は
+     項目ごとの見出しトグルで開閉する（初期状態は全て畳んだまま） */
+  (function(){
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-conditions-tab]"));
+    var tabsWrap = document.querySelector(".conditions-sticky");
+    var page = document.getElementById("conditionsPage");
+    if (!tabs.length) return;
+    function stickyOffset(){
+      /* 貼り付いた枠（上10px＋枠の高さ）の下に少し余白を取る */
+      return tabsWrap ? tabsWrap.getBoundingClientRect().height + 24 : 84;
+    }
+    function activate(tab, moveFocus){
+      var panel = null;
+      tabs.forEach(function(t){
+        var selected = t === tab;
+        t.classList.toggle("is-active", selected);
+        t.setAttribute("aria-selected", selected ? "true" : "false");
+        t.tabIndex = selected ? 0 : -1;
+        var p = document.getElementById(t.getAttribute("aria-controls"));
+        if (p) p.hidden = !selected;
+        if (selected) panel = p;
+      });
+      if (moveFocus) tab.focus();
+      /* 長いパネルの途中（タブ枠が上部に貼り付いた状態）で切り替えたときは、
+         新しいパネルの先頭が見える位置まで戻す */
+      if (panel && page && tabsWrap && tabsWrap.getBoundingClientRect().top <= 11){
+        page.scrollTop += panel.getBoundingClientRect().top - stickyOffset();
+      }
+    }
+    tabs.forEach(function(tab, i){
+      tab.addEventListener("click", function(){ activate(tab, false); });
+      tab.addEventListener("keydown", function(e){
+        var next = null;
+        if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+        else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === "Home") next = tabs[0];
+        else if (e.key === "End") next = tabs[tabs.length - 1];
+        if (next){ e.preventDefault(); activate(next, true); }
+      });
+    });
+    /* 見出しセクションの開閉：見出しボタンで本文を出し入れする */
+    function setSectionOpen(toggleBtn, open){
+      var body = document.getElementById(toggleBtn.getAttribute("aria-controls"));
+      if (!body) return;
+      body.hidden = !open;
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      var stateText = toggleBtn.querySelector(".toggle-state-text");
+      if (stateText) stateText.textContent = open ? "閉じる" : "開く";
+    }
+    document.querySelectorAll(".conditions-toggle").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        setSectionOpen(btn, btn.getAttribute("aria-expanded") !== "true");
+      });
+    });
+  })();
   /* ？アイコン：タップで詳細説明を開閉する */
   document.querySelectorAll(".help-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
